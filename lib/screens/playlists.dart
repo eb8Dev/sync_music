@@ -126,7 +126,7 @@ class PlaylistScreen extends ConsumerWidget {
             )
           : SliverReorderableList(
               itemCount: playlist.songs.length,
-              onReorder: (from, to) => notifier.reorder(id, from, to),
+              onReorderItem: (from, to) => notifier.reorder(id, from, to),
               proxyDecorator: (child, _, t) => ScaleTransition(
                 scale: Tween(begin: 1.0, end: 1.03).animate(t),
                 child: Material(color: C.plumUp, borderRadius: BorderRadius.circular(20), child: child),

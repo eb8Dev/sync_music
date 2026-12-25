@@ -7,7 +7,8 @@ void main() {
   setUpAll(() async => Cast.read(await File('assets/characters.json').readAsString()));
 
   test('old emoji always get the same character', () {
-    expect(Cast.faces, hasLength(12));
+    expect(Cast.faces, hasLength(16));
+    expect(Cast.earned, hasLength(4));
     expect(Cast.nameFor('🐸'), 'Frog');
     expect(Cast.faceFor('🎸'), Cast.faceFor('🎸'));
     // The web site picks the same ones: see test/cast.test.js there.

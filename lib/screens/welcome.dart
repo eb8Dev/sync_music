@@ -5,6 +5,8 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
+import 'package:sync_music/screens/crews.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/user.dart';
 
 /// First launch: pick a face, type a name, done. No slides, no sign-up.
@@ -63,6 +65,9 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   late String _face = Cast.faceFor(ref.read(userProvider).avatar);
   int _kick = 0;
 
+  /// A locked face they tapped.
+  String? _hint;
+
   bool get _ok => _name.text.trim().isNotEmpty;
 
   void _save() {
@@ -81,6 +86,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final ink = widget.onPaint ? C.ink : C.text;
+    final me = ref.watch(meProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: widget.onPaint ? MainAxisSize.max : MainAxisSize.min,
@@ -120,7 +126,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 ),
                 const SizedBox(height: 22),
                 SizedBox(
-                  height: 132,
+                  height: 122, // a slice of the next face shows, so people scroll
                   child: GridView.builder(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
@@ -132,17 +138,36 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     itemCount: faces.length,
                     itemBuilder: (_, i) {
                       final on = faces[i] == _face;
+                      if (!me.has(faces[i])) {
+                        return Press(
+                          label: '${Cast.nameFor(faces[i])}, locked. ${howToEarn(faces[i])}',
+                          depth: 0.14,
+                          onTap: () => setState(() => _hint = faces[i]),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              // Its shape, but not its colours.
+                              ColorFiltered(
+                                colorFilter: ColorFilter.mode(ink.withValues(alpha: 0.4), BlendMode.srcIn),
+                                child: Avatar(faces[i], size: 57, color: Colors.transparent, still: true),
+                              ),
+                              Positioned(right: 0, bottom: 0, child: Icon(Icons.lock_rounded, size: 20, color: ink)),
+                            ],
+                          ),
+                        );
+                      }
                       return Press(
                         label: Cast.nameFor(faces[i]),
                         selected: on,
                         depth: 0.14,
                         onTap: () => setState(() {
                           _face = faces[i];
+                          _hint = null;
                           _kick++;
                         }),
                         child: Avatar(
                           faces[i],
-                          size: 62,
+                          size: 57,
                           color: on ? (widget.onPaint ? C.ink : C.gold) : ink.withValues(alpha: 0.12),
                           hype: on ? _kick : 0,
                         ),
@@ -150,7 +175,19 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     },
                   ),
                 ),
-                const SizedBox(height: 22),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    _hint != null
+                        ? 'To get ${Cast.nameFor(_hint!)}: ${howToEarn(_hint!).toLowerCase()}'
+                        : [
+                            if (me.weeks > 1) '${me.weeks} weeks in a row',
+                            if (me.friends > 0) me.friends == 1 ? '1 friend brought' : '${me.friends} friends brought',
+                          ].join(', '),
+                    textAlign: TextAlign.center,
+                    style: T.body(14, weight: 650, color: ink),
+                  ),
+                ),
                 TextField(
                   controller: _name,
                   onChanged: (_) => setState(() {}),

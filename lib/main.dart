@@ -10,17 +10,21 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/firebase_options.dart';
+import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/home.dart';
 import 'package:sync_music/screens/party_flow.dart';
 import 'package:sync_music/screens/welcome.dart';
+import 'package:sync_music/services/native.dart';
 import 'package:sync_music/services/notification_service.dart';
 import 'package:sync_music/services/remote_config_service.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(lightOnDark);
+  Native.listen();
   final (prefs, _) = await (SharedPreferences.getInstance(), Cast.load()).wait;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -49,18 +53,40 @@ class SyncMusicApp extends ConsumerStatefulWidget {
 class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<String> _earned;
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => ref.read(partyProvider.notifier).wake());
+    _lifecycle = AppLifecycleListener(
+      onHide: () => ref.read(partyProvider.notifier).setAway(true),
+      onShow: () {
+        ref.read(partyProvider.notifier).setAway(false);
+        _clearNotification();
+      },
+      onResume: () {
+        ref.read(partyProvider.notifier).wake();
+        ref.read(meProvider.notifier).refresh();
+        _clearNotification();
+      },
+    );
+    _earned = ref.read(meProvider.notifier).earned.listen((face) {
+      final context = _navigator.currentState?.overlay?.context;
+      if (context != null && context.mounted && !Native.floating.value) showEarned(context, ref, face);
+    });
     // Connecting now wakes a sleeping server while the person is still looking at the home screen.
     ref.read(socketProvider).connect();
+  }
+
+  /// They're back, so the line on the lock screen has done its job.
+  void _clearNotification() {
+    if (ref.read(partyProvider).last case final party?) unawaited(NotificationService().clearParty(party.code));
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _earned.cancel();
     super.dispose();
   }
 
@@ -74,6 +100,7 @@ class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
         nav?.push(FloodRoute<void>(origin: lastTap, builder: (_) => const PartyFlow()));
       } else {
         nav?.popUntil((r) => r.isFirst);
+        ref.read(meProvider.notifier).refresh(); // a crew may be new, or on
       }
     });
     final isNew = ref.watch(userProvider.select((u) => u.isNew));

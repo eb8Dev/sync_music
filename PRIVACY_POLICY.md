@@ -1,6 +1,6 @@
 # Privacy Policy - Sync Music
 
-**Last Updated: January 25, 2026**
+**Last Updated: December 26, 2026**
 
 ## 1. Introduction
 
@@ -27,6 +27,9 @@ When you use the App, we automatically collect the following information:
 - **Location Information:** General location data may be inferred from network information (not used for specific tracking).
 - **Push Notification Data:** Notification preferences, delivery status, and engagement metrics.
 
+- **Crews and Progress:** If you save or join a crew, our server keeps its name and its members' display names and avatars. It also keeps how many weeks in a row you have been in a party and how many friends joined through your invite links, to unlock characters. These are stored under a one-way code made from your ID, not the ID itself.
+- **Notification Address:** If you allow notifications, our server keeps your device's push address so it can tell you about a party you left open or a crew that is starting one.
+
 ### 2.3 Information from Third-Party Services
 
 - **Firebase Analytics:** We use Google Firebase to collect analytics data about app usage.
@@ -52,7 +55,8 @@ We use the collected information for the following purposes:
 When you participate in a party on Sync Music:
 - Your username/display name is visible to other party members.
 - Other users can see your avatar, chat messages, votes, reactions and the songs you add.
-- The host can see that you are connected to the party.
+- Others can see whether you have the app open during a party.
+- Members of a crew you join can see your display name and avatar in it.
 
 ### 4.2 Information Shared With Third Parties
 
@@ -70,6 +74,8 @@ We do not sell, trade, or rent your personal information to third parties for ma
 - **User Identity (UUID):** Stored locally on your device until you clear app data or uninstall.
 - **Support Tickets:** Retained until the issue is resolved or for a period necessary for service improvement.
 - **Analytics Data:** Retained for reporting and analysis purposes and may be deleted after a reasonable period.
+- **Crews and Progress:** Kept until you leave the crew or ask us to delete them.
+- **Notification Address:** Removed when you turn notifications off or uninstall the App.
 - **Party Data:** Information about specific parties is typically retained only during the party session and short grace periods for reconnection.
 
 ## 6. Data Security

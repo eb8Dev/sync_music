@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sync_music/core/links.dart';
 import 'package:sync_music/core/socket_api.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
@@ -108,5 +109,28 @@ void main() {
     expect(state().phase, PartyPhase.ended);
     expect(state().recap!.topDj!.score, 12);
     expect(state().last, null);
+  });
+
+  test('stepping out tells the others, and a reconnect in the background says it again', () async {
+    await enter();
+    party().setAway(true);
+    socket.push('PARTY_STATE', snapshot());
+    final away = [
+      for (final s in socket.sent)
+        if (s.event == 'AWAY') (s.data! as Map)['away'],
+    ];
+    expect(away, [true, true]);
+    party().setAway(false);
+    socket.push('PARTY_STATE', snapshot());
+    expect(socket.sent.where((s) => s.event == 'AWAY'), hasLength(3));
+  });
+
+  test('the invite link says who sent it', () async {
+    const link = 'https://x.example/join/K7RQ2M?f=0123456789abcdef';
+    expect(parsePartyCode(link), 'K7RQ2M');
+    expect(parseInviter(link), '0123456789abcdef');
+    expect(parseInviter('K7RQ2M'), null);
+    await party().join('K7RQ2M', from: parseInviter(link));
+    expect((socket.sent.singleWhere((s) => s.event == 'JOIN_PARTY').data! as Map)['from'], '0123456789abcdef');
   });
 }

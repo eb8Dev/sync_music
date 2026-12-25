@@ -47,12 +47,18 @@ class _VideoStageState extends ConsumerState<VideoStage> {
     _status = ref.read(playerProvider.notifier);
     _status.resume = _resumeHere;
     _lifecycle = AppLifecycleListener(
-      onHide: () => _away = true,
+      onHide: () {
+        // YouTube doesn't allow playing where nobody can see the player.
+        _away = true;
+        _js('player.pauseVideo()');
+      },
       onShow: () {
         _away = false;
         // The web view needs a moment before it takes commands again.
         Future<void>.delayed(const Duration(milliseconds: 400), () {
-          if (mounted) _resumeHere();
+          if (!mounted || _away) return;
+          _engine.reset();
+          _apply();
         });
       },
     );
@@ -86,7 +92,7 @@ class _VideoStageState extends ConsumerState<VideoStage> {
 
   /// Makes the player match the room.
   void _apply() {
-    if (!_ready || !mounted) return;
+    if (!_ready || !mounted || _away) return;
     final room = _room;
     final track = room?.current;
     if (room == null || track == null) {

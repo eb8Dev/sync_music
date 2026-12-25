@@ -17,8 +17,12 @@ import 'package:sync_music/screens/party_flow.dart';
 import 'package:sync_music/screens/room_panels.dart';
 import 'package:sync_music/screens/room_tabs.dart';
 import 'package:sync_music/screens/video_stage.dart';
+import 'package:sync_music/services/native.dart';
+import 'package:sync_music/services/notification_service.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/player.dart';
+import 'package:sync_music/state/user.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// The party. Painted top: what's playing. Dark bottom: what people are doing about it.
@@ -37,18 +41,50 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   void initState() {
     super.initState();
     unawaited(WakelockPlus.enable().catchError((_) {}));
+    Native.floating.addListener(_floated);
+    _playing(ref.read(partyProvider).room?.playback.isPlaying ?? false);
   }
 
   @override
   void dispose() {
     unawaited(WakelockPlus.disable().catchError((_) {}));
+    unawaited(Native.allowFloating(false));
+    Native.floating.removeListener(_floated);
+    _askTimer?.cancel();
     super.dispose();
+  }
+
+  Timer? _askTimer;
+
+  void _playing(bool on) {
+    unawaited(Native.allowFloating(on));
+    // Asked once, a moment into their first song, when it's clear what it's for.
+    if (!on || _askTimer != null || ref.read(prefsProvider).getBool('askedPush') == true) return;
+    _askTimer = Timer(const Duration(seconds: 12), () async {
+      ref.read(prefsProvider).setBool('askedPush', true);
+      final me = ref.read(meProvider.notifier);
+      await NotificationService().requestPermission().catchError((_) {});
+      await me.refresh();
+    });
+  }
+
+  void _floated() {
+    // Panels would cover the video in the small window.
+    if (Native.floating.value) Navigator.of(context).popUntil((r) => r is PageRoute);
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(partyProvider.select((s) => s.room?.playback.isPlaying ?? false), (_, on) => _playing(on));
     final room = ref.watch(partyProvider.select((s) => s.room));
     if (room == null) return const SizedBox();
+    if (Native.floating.value && !room.inLobby) {
+      return ColoredBox(
+        color: Colors.black,
+        child: KeyedSubtree(key: _stage, child: ref.watch(videoStageProvider)()),
+      );
+    }
     final paint = C.paints[room.themeIndex];
     final size = MediaQuery.sizeOf(context);
     final wide = size.width > size.height && size.width > 640;
@@ -168,7 +204,7 @@ class _CrowdState extends ConsumerState<Crowd> {
   @override
   Widget build(BuildContext context) {
     final offline = ref.watch(partyProvider.select((s) => s.phase == PartyPhase.reconnecting));
-    final mood = offline ? Mood.asleep : (widget.room.playback.isPlaying ? Mood.dancing : Mood.idle);
+    final awake = widget.room.playback.isPlaying ? Mood.dancing : Mood.idle;
     return Press(
       label: "See who's here",
       depth: 0,
@@ -194,7 +230,12 @@ class _CrowdState extends ConsumerState<Crowd> {
                       top: -22,
                       left: box.maxWidth / 2 + (i - (people.length - 1) / 2) * step - width / 2,
                       child: PopIn(
-                        child: Character(Cast.nameFor(m.avatar), width: width, mood: mood, hype: _hype[m.uid] ?? 0),
+                        child: Character(
+                          Cast.nameFor(m.avatar),
+                          width: width,
+                          mood: offline || m.away ? Mood.asleep : awake,
+                          hype: _hype[m.uid] ?? 0,
+                        ),
                       ),
                     ),
                 ],
@@ -945,7 +986,7 @@ class ReactionBar extends ConsumerWidget {
 }
 
 Future<void> shareInvite(WidgetRef ref, Room room) async {
-  final link = '${ref.read(serverUrlProvider)}/join/${room.id}';
+  final link = '${ref.read(serverUrlProvider)}/join/${room.id}?f=${room.you}';
   final result = await SharePlus.instance.share(ShareParams(text: 'Listen with me on Sync Music. Same song, same second: $link'));
   if (result.status == ShareResultStatus.success) ref.read(analyticsProvider).log('invite_shared');
 }

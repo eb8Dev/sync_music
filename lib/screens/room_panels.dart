@@ -6,6 +6,7 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/room.dart';
 import 'package:sync_music/screens/room_tabs.dart';
 import 'package:sync_music/state/party.dart';
@@ -32,6 +33,7 @@ void showQueue(BuildContext context) => showPanel<void>(
 
 void showInvite(BuildContext context, WidgetRef ref) {
   final link = '${ref.read(serverUrlProvider)}/join/';
+  final me = ref.read(partyProvider).room?.you ?? '';
   showPanel<void>(
     context,
     title: 'Bring people in',
@@ -48,7 +50,7 @@ void showInvite(BuildContext context, WidgetRef ref) {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(color: C.text, borderRadius: BorderRadius.circular(32)),
                 child: QrImageView(
-                  data: '$link${room.id}',
+                  data: '$link${room.id}?f=$me',
                   size: 200,
                   padding: EdgeInsets.zero,
                   semanticsLabel: 'QR code to join the party',
@@ -103,7 +105,7 @@ void showPeople(BuildContext context) => showPanel<void>(
                   m.avatar,
                   size: 48,
                   color: m.uid == room.you ? C.blue : C.plumUp,
-                  mood: room.playback.isPlaying ? Mood.dancing : Mood.idle,
+                  mood: m.away ? Mood.asleep : (room.playback.isPlaying ? Mood.dancing : Mood.idle),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -111,8 +113,11 @@ void showPeople(BuildContext context) => showPanel<void>(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: 700)),
-                      if (m.isHost || m.uid == room.you)
-                        Text(m.isHost ? (m.uid == room.you ? 'You, the host' : 'Host') : 'You', style: T.body(14, color: C.soft)),
+                      if (m.isHost || m.uid == room.you || m.away)
+                        Text(
+                          [if (m.uid == room.you) 'You', if (m.isHost) 'Host', if (m.away) 'Stepped out'].join(', '),
+                          style: T.body(14, color: C.soft),
+                        ),
                     ],
                   ),
                 ),
@@ -127,6 +132,7 @@ void showPeople(BuildContext context) => showPanel<void>(
               ],
             ),
           ),
+        CrewCard(room: room),
       ],
     ),
   ),

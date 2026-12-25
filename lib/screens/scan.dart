@@ -6,7 +6,7 @@ import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/links.dart';
 
-/// Camera in, party code out.
+/// Camera in, party link or code out.
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
 
@@ -26,7 +26,7 @@ class _ScanScreenState extends State<ScanScreen> {
       HapticFeedback.mediumImpact();
       setState(() => _found = code);
       await Future<void>.delayed(const Duration(milliseconds: 550));
-      if (mounted) Navigator.pop(context, code);
+      if (mounted) Navigator.pop(context, barcode.rawValue);
       return;
     }
     if (capture.barcodes.isNotEmpty && !_wrong) setState(() => _wrong = true);

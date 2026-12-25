@@ -20,18 +20,40 @@ abstract final class Cast {
 
   static List<String> get faces => _names.keys.toList();
 
+  /// Faces you have to earn, by bringing friends or by partying weeks in a row.
+  static final Map<String, ({bool friends, int count})> earned = {};
+
   static Future<void> load() async => read(await rootBundle.loadString('assets/characters.json'));
 
   static void read(String source) {
     final data = jsonDecode(source) as Map<String, dynamic>;
     (data['emoji'] as Map).forEach((name, emoji) => _names['$emoji'] = '$name');
+    (data['earned'] as Map).forEach((name, e) {
+      earned['${(data['emoji'] as Map)[name]}'] = (friends: (e as List)[0] == 'friends', count: e[1] as int);
+    });
     (data['art'] as Map).forEach((name, art) => _art['$name'] = _Art(art as Map<String, dynamic>));
   }
 
   /// Faces from before the characters existed always get the same one of the twelve.
   static String faceFor(String emoji) {
     if (_names.containsKey(emoji) || _names.isEmpty) return emoji;
-    return faces[emoji.runes.fold(0, (a, b) => a + b) % faces.length];
+    final open = faces.where((f) => !earned.containsKey(f)).toList();
+    return open[emoji.runes.fold(0, (a, b) => a + b) % open.length];
+  }
+
+  /// Draws one moment of a character, for the recap video.
+  static void draw(Canvas canvas, String name, {required double width, String clip = 'Dancing', required double at, double sinceJump = 9}) {
+    final art = _art[name]!;
+    final pose = [...art.rest];
+    art.sample(clip, at, pose);
+    if (art.clips['Hype'] case final jump?) art.sample('Hype', sinceJump.clamp(0, jump.frames / 60), pose);
+    canvas
+      ..save()
+      ..scale(width / art.size.width);
+    for (final n in art.root) {
+      n.paint(canvas, pose);
+    }
+    canvas.restore();
   }
 
   static String nameFor(String emoji) => _names[faceFor(emoji)] ?? 'Beat';

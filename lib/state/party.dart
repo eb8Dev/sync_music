@@ -165,6 +165,14 @@ class PartyNotifier extends Notifier<PartyState> {
     }
   }
 
+  bool _away = false;
+
+  /// Tells the others whether this phone is watching. The server follows up with a notification.
+  void setAway(bool away) {
+    _away = away;
+    if (state.phase == PartyPhase.live) _quietly(_do('AWAY', {'away': away}));
+  }
+
   /// Call when the app comes back to the front.
   void wake() {
     if (_socket.isConnected) {
@@ -208,6 +216,8 @@ class PartyNotifier extends Notifier<PartyState> {
       last: (code: room.id, name: room.name),
       guess: state.guess,
     );
+    // The connection can come back by itself while the app is still closed.
+    if (_away) setAway(true);
   }
 
   void _onPatch(Map<String, dynamic> p) {
@@ -290,13 +300,14 @@ class PartyNotifier extends Notifier<PartyState> {
     }
   }
 
-  Future<void> create({required String name, bool isPublic = false, bool movie = false}) async {
-    await _enter('CREATE_PARTY', {'name': name, 'isPublic': isPublic, 'mode': movie ? 'movie' : 'party'});
+  Future<void> create({required String name, bool isPublic = false, bool movie = false, String? crewId}) async {
+    await _enter('CREATE_PARTY', {'name': name, 'isPublic': isPublic, 'mode': movie ? 'movie' : 'party', 'crewId': ?crewId});
     _analytics.log('party_created', {'mode': movie ? 'movie' : 'party'});
   }
 
-  Future<void> join(String code) async {
-    await _enter('JOIN_PARTY', {'partyId': code});
+  /// [from] is whoever sent the link.
+  Future<void> join(String code, {String? from}) async {
+    await _enter('JOIN_PARTY', {'partyId': code, 'from': ?from});
     _analytics.log('party_joined');
   }
 
@@ -322,6 +333,8 @@ class PartyNotifier extends Notifier<PartyState> {
 
   void _quietly(Future<void> f) => f.then((_) {}, onError: (_) {});
 
+  Future<void> saveCrew(String name) => _do('SAVE_CREW', {'name': name});
+  Future<void> joinCrew() => _do('JOIN_CREW');
   Future<void> endParty() => _do('END_PARTY');
   Future<void> startWithCountdown() => _do('COUNTDOWN');
   Future<void> togglePlay() => _do(state.room?.playback.isPlaying == true ? 'PAUSE' : 'PLAY');

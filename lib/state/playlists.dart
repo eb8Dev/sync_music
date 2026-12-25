@@ -48,11 +48,11 @@ class PlaylistsNotifier extends Notifier<List<Playlist>> {
 
   void removeSong(String id, String songId) => _edit(id, (p) => p.copyWith(songs: p.songs.where((s) => s.id != songId).toList()));
 
-  /// Indexes as given by ReorderableListView.onReorder.
+  /// Indexes as given by ReorderableListView.onReorderItem.
   void reorder(String id, int from, int to) => _edit(id, (p) {
     final songs = [...p.songs];
     final song = songs.removeAt(from);
-    songs.insert(to > from ? to - 1 : to, song);
+    songs.insert(to, song);
     return p.copyWith(songs: songs);
   });
 }

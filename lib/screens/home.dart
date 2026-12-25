@@ -10,10 +10,13 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/links.dart';
+import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/playlists.dart';
 import 'package:sync_music/screens/scan.dart';
 import 'package:sync_music/screens/settings.dart';
 import 'package:sync_music/screens/welcome.dart';
+import 'package:sync_music/services/notification_service.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/open_parties.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
@@ -27,6 +30,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   StreamSubscription<Uri>? _links;
+  StreamSubscription<String>? _taps;
 
   @override
   void initState() {
@@ -36,8 +40,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       final code = parsePartyCode('$uri');
       if (code == null) return;
       ref.read(analyticsProvider).log('join_link_opened');
-      _join(code);
+      _join(code, from: parseInviter('$uri'));
     }, onError: (_) {});
+    _taps = NotificationService().onTap((code) {
+      if (!mounted) return;
+      ref.read(analyticsProvider).log('notification_opened');
+      _join(code);
+    });
     if (!kIsWeb && kReleaseMode && Platform.isAndroid) unawaited(_offerUpdate());
   }
 
@@ -61,19 +70,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _links?.cancel();
+    _taps?.cancel();
     super.dispose();
   }
 
-  Future<void> _join(String code) async {
+  Future<void> _join(String code, {String? from}) async {
     final party = ref.read(partyProvider);
-    if (party.room?.id == code && party.phase == PartyPhase.live) return;
+    if (party.room?.id == code && (party.phase == PartyPhase.live || party.phase == PartyPhase.reconnecting)) return;
     if (party.phase != PartyPhase.none) ref.read(partyProvider.notifier).leave();
-    await act(context, () => ref.read(partyProvider.notifier).join(code));
+    await act(context, () => ref.read(partyProvider.notifier).join(code, from: from));
   }
 
   Future<void> _scan() async {
-    final code = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanScreen()));
-    if (code != null && mounted) await _join(code);
+    final link = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanScreen()));
+    if (link != null && mounted) await _join(parsePartyCode(link)!, from: parseInviter(link));
+  }
+
+  Future<void> _gather(Crew crew) async {
+    if (crew.live case final code?) return _join(code);
+    await act(context, () => ref.read(partyProvider.notifier).create(name: crew.name, crewId: crew.id));
   }
 
   Future<void> _start() async {
@@ -160,6 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                         ],
+                        CrewList(onGather: _gather),
                         const SizedBox(height: 36),
                         Semantics(header: true, child: Text('Open parties', style: T.display(24))),
                         const SizedBox(height: 14),

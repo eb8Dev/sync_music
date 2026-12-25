@@ -8,13 +8,24 @@ int? asInt(dynamic v) => v is num ? v.toInt() : null;
 class Member {
   final String socketId, uid, name, avatar;
   final bool isHost;
-  const Member({required this.socketId, required this.uid, required this.name, required this.avatar, this.isHost = false});
+
+  /// Still in, but the app is closed or behind another one.
+  final bool away;
+  const Member({
+    required this.socketId,
+    required this.uid,
+    required this.name,
+    required this.avatar,
+    this.isHost = false,
+    this.away = false,
+  });
   factory Member.from(Map<String, dynamic> m) => Member(
     socketId: '${m['id'] ?? ''}',
     uid: '${m['userId'] ?? ''}',
     name: '${m['username'] ?? 'Guest'}',
     avatar: '${m['avatar'] ?? '🎧'}',
     isHost: m['isHost'] == true,
+    away: m['away'] == true,
   );
 }
 
@@ -138,6 +149,9 @@ class Recap {
   final int songs, minutes, people, reactions;
   final String? topEmoji, topTitle, topVideoId, topAddedBy;
   final RecapPerson? topDj, bestGuesser;
+
+  /// Faces of the people who were there.
+  final List<String> crowd;
   const Recap({
     required this.name,
     this.songs = 0,
@@ -150,6 +164,7 @@ class Recap {
     this.topAddedBy,
     this.topDj,
     this.bestGuesser,
+    this.crowd = const [],
   });
   static Recap? from(dynamic v) {
     if (v is! Map) return null;
@@ -166,6 +181,7 @@ class Recap {
       topAddedBy: top is Map ? top['addedBy'] as String? : null,
       topDj: RecapPerson.from(v['topDj']),
       bestGuesser: RecapPerson.from(v['bestGuesser']),
+      crowd: mapList(v['crowd'], (p) => '${p['avatar']}'),
     );
   }
 }
@@ -180,6 +196,9 @@ class Room {
   final PartySettings settings;
   final SkipVotes votes;
 
+  /// The crew this party belongs to, with everyone in it by public id.
+  final ({String id, String name, List<String> members})? crew;
+
   const Room({
     required this.id,
     required this.name,
@@ -193,6 +212,7 @@ class Room {
     this.playback = const Playback(),
     this.settings = const PartySettings(),
     this.votes = const SkipVotes(),
+    this.crew,
   });
 
   factory Room.from(Map<String, dynamic> m) =>
@@ -212,7 +232,11 @@ class Room {
     playback: p.containsKey('playback') ? Playback.from(asMap(p['playback'])) : playback,
     settings: p.containsKey('settings') ? PartySettings.from(asMap(p['settings'])) : settings,
     votes: p.containsKey('votes') ? SkipVotes.from(asMap(p['votes'])) : votes,
+    crew: p.containsKey('crew') ? _crew(p['crew']) : crew,
   );
+
+  static ({String id, String name, List<String> members})? _crew(dynamic v) =>
+      v is Map ? (id: '${v['id']}', name: '${v['name']}', members: [for (final m in (v['members'] as List? ?? const [])) '$m']) : null;
 
   Track? get current => playback.index < queue.length ? queue[playback.index] : null;
   List<Track> get upcoming => queue.skip(playback.index + 1).toList();

@@ -8,9 +8,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
+import 'package:sync_music/brand/film.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/services/native.dart';
 import 'package:sync_music/services/notification_service.dart';
 import 'package:sync_music/services/support_service.dart';
 import 'package:sync_music/state/party.dart';
@@ -25,25 +27,81 @@ class RecapScreen extends ConsumerStatefulWidget {
 
 class _RecapScreenState extends ConsumerState<RecapScreen> {
   final _card = GlobalKey();
+  final _pages = PageController();
+  int _page = 0;
+  RecapFilm? _film;
+
+  /// How far the video is, while one is being made.
+  double? _progress;
   bool _sharing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    final state = ref.read(partyProvider);
+    if (state.recap case final recap? when recap.songs > 0 && Native.canMakeVideo) {
+      RecapFilm.make(recap, state.room?.themeIndex ?? 0).then((f) {
+        if (mounted) setState(() => _film = f);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  bool get _onFilm => _film != null && _page == 0;
+
+  Future<File> _picture() async {
+    final boundary = _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 1080 / boundary.size.width);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    final file = File('${(await getTemporaryDirectory()).path}/sync-music-recap.png');
+    return file.writeAsBytes(png!.buffer.asUint8List());
+  }
+
+  /// Shares whichever one they're looking at.
   Future<void> _share() async {
-    setState(() => _sharing = true);
+    if (_sharing) return;
+    final film = _onFilm;
+    setState(() {
+      _sharing = true;
+      if (film) _progress = 0;
+    });
     try {
-      final boundary = _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: 1080 / boundary.size.width);
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
-      final file = File('${(await getTemporaryDirectory()).path}/sync-music-recap.png');
-      await file.writeAsBytes(png!.buffer.asUint8List());
+      final file = film
+          ? await _film!.save(
+              cancelled: () => !mounted,
+              onProgress: (p) {
+                if (mounted) setState(() => _progress = p);
+              },
+            )
+          : await _picture();
+      if (!mounted) return;
       final result = await SharePlus.instance.share(
         ShareParams(files: [XFile(file.path)], text: 'Our party on Sync Music ${ref.read(serverUrlProvider)}'),
       );
-      if (result.status == ShareResultStatus.success) ref.read(analyticsProvider).log('recap_shared');
-    } catch (_) {
-      if (mounted) toast(context, "Couldn't make the picture. Take a screenshot instead.");
+      if (result.status == ShareResultStatus.success) ref.read(analyticsProvider).log(film ? 'recap_video_shared' : 'recap_shared');
+    } on FilmCancelled {
+      // They left the screen.
+    } catch (e) {
+      debugPrint('Recap: $e');
+      if (mounted) {
+        toast(
+          context,
+          film ? "Couldn't make the video. Swipe for the picture instead." : "Couldn't make the picture. Take a screenshot instead.",
+        );
+      }
     } finally {
-      if (mounted) setState(() => _sharing = false);
+      if (mounted) {
+        setState(() {
+          _sharing = false;
+          _progress = null;
+        });
+      }
     }
   }
 
@@ -76,16 +134,28 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                   children: [
                     Expanded(
                       child: worthIt
-                          ? Center(
-                              child: FittedBox(
-                                child: PopIn(
-                                  from: 0.8,
-                                  child: RepaintBoundary(
-                                    key: _card,
-                                    child: RecapCard(recap: recap, paint: paint),
+                          ? PageView(
+                              controller: _pages,
+                              // No swiping away from a video that is being made.
+                              physics: _progress != null ? const NeverScrollableScrollPhysics() : null,
+                              onPageChanged: (i) => setState(() => _page = i),
+                              children: [
+                                if (_film case final film?)
+                                  Center(
+                                    child: FittedBox(child: PopIn(from: 0.8, child: FilmView(film))),
+                                  ),
+                                Center(
+                                  child: FittedBox(
+                                    child: PopIn(
+                                      from: 0.8,
+                                      child: RepaintBoundary(
+                                        key: _card,
+                                        child: RecapCard(recap: recap, paint: paint),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             )
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -101,7 +171,32 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                     ),
                     const SizedBox(height: 18),
                     if (worthIt) ...[
-                      Pill('Share it', icon: Icons.ios_share_rounded, busy: _sharing, onTap: _share),
+                      if (_film != null) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final (i, name) in ['Video', 'Picture'].indexed)
+                              Press(
+                                label: name,
+                                selected: _page == i,
+                                onTap: _progress != null
+                                    ? null
+                                    : () => _pages.animateToPage(i, duration: Motion.medium, curve: Motion.enter),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                  child: Text(name, style: T.body(15, weight: 700, color: _page == i ? C.text : C.soft)),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      Pill(
+                        _progress == null ? 'Share it' : 'Making your video, ${(_progress! * 100).round()}%',
+                        icon: _progress == null ? Icons.ios_share_rounded : null,
+                        busy: _sharing && _progress == null,
+                        onTap: _share,
+                      ),
                       const SizedBox(height: 10),
                     ],
                     Pill('Back home', color: worthIt ? C.plumUp : C.gold, textColor: worthIt ? C.text : C.ink, onTap: _done),

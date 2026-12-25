@@ -3,19 +3,28 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:file/file.dart' as cache_file;
+import 'package:file/local.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
+import 'package:sync_music/brand/film.dart';
+import 'package:sync_music/core/room.dart';
+import 'package:sync_music/services/native.dart';
 import 'package:sync_music/main.dart';
 import 'package:sync_music/core/playlist.dart';
 import 'package:sync_music/screens/room_panels.dart';
 import 'package:sync_music/screens/scan.dart';
 import 'package:sync_music/screens/video_stage.dart';
 import 'package:sync_music/services/youtube_service.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/player.dart';
 import 'package:sync_music/state/user.dart';
@@ -28,7 +37,9 @@ Future<void> loadFonts() async {
   final flutter = Platform.environment['FLUTTER_ROOT'];
   final icons = File('$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(read(icons.path))).load();
-  final emoji = File('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf');
+  final emoji = File(
+    Platform.isMacOS ? '/System/Library/Fonts/Apple Color Emoji.ttc' : '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',
+  );
   if (emoji.existsSync()) await (FontLoader('NotoColorEmoji')..addFont(read(emoji.path))).load();
 }
 
@@ -65,6 +76,30 @@ class FixedPlayer extends PlayerNotifier {
   PlayerStatus build() => const PlayerStatus(duration: Duration(milliseconds: 214000), inSync: true, driftMs: 40);
 }
 
+class _TempFiles implements FileSystem {
+  @override
+  Future<cache_file.File> createFile(String name) async => const LocalFileSystem().systemTempDirectory.childFile(name);
+}
+
+class _Sheet extends CustomPainter {
+  _Sheet(this.film, this.times);
+  final RecapFilm film;
+  final List<double> times;
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (i, t) in times.indexed) {
+      canvas
+        ..save()
+        ..translate((i % 4) * 360, (i ~/ 4) * 640);
+      film.paint(canvas, t);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Sheet old) => true;
+}
+
 /// Song positions come from the real clock, so a progress bar may end a pixel further along.
 class NearEnough extends LocalFileComparator {
   NearEnough(super.testFile);
@@ -76,11 +111,22 @@ class NearEnough extends LocalFileComparator {
   }
 }
 
+final people = [
+  {'uid': 'b', 'name': 'Ben', 'avatar': '🐯'},
+  {'uid': 'c', 'name': 'Chioma', 'avatar': '🪩'},
+  {'uid': 'd', 'name': 'Dev', 'avatar': '🥭'},
+  {'uid': 'e', 'name': 'Ela', 'avatar': '🦎'},
+];
+
 void main() {
   late FakeSocket socket;
   setUpAll(() async {
     goldenFileComparator = NearEnough(Uri.file('${Directory.current.path}/test/shots_test.dart'));
     await loadFonts();
+    // The usual cache needs a database plugin that isn't there on every machine.
+    CachedNetworkImageProvider.defaultCacheManager = CacheManager(
+      Config('test', repo: NonStoringObjectProvider(), fileSystem: _TempFiles()),
+    );
     Cast.read(await File('assets/characters.json').readAsString());
   });
 
@@ -117,7 +163,16 @@ void main() {
       if (last) ...{'lastPartyId': 'AAAAAA', 'lastPartyName': 'Friday warm-up'},
     });
     socket = FakeSocket()
-      ..answer = (e, _) => e == 'GET_PUBLIC_PARTIES'
+      ..answer = (e, _) => e == 'HELLO'
+          ? {
+              'ok': true,
+              'progress': {'friends': 1, 'weeks': 3, 'best': 3},
+              'crews': [
+                {'id': 'c1', 'name': 'Hostel block C', 'live': 'P1AAAA', 'members': people},
+                {'id': 'c2', 'name': 'Office, after six', 'live': null, 'members': people.take(2).toList()},
+              ],
+            }
+          : e == 'GET_PUBLIC_PARTIES'
           ? {
               'ok': true,
               'parties': [
@@ -149,6 +204,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           socketProvider.overrideWithValue(socket),
           serverUrlProvider.overrideWithValue('https://syncmusic.example'),
+          pushTokenProvider.overrideWithValue(() async => ''),
           youtubeProvider.overrideWithValue(FixedYouTube()),
           playerProvider.overrideWith(FixedPlayer.new),
           videoStageProvider.overrideWithValue(
@@ -288,6 +344,71 @@ void main() {
     await close(t);
   });
 
+  testWidgets('crews on the home screen', (t) async {
+    await open(t);
+    socket.push('connect');
+    await settle(t);
+    // Two were just earned: say so, one after the other.
+    await shot(t, 'earned');
+    while (find.text('Later').evaluate().isNotEmpty) {
+      await t.tap(find.text('Later').last);
+      await settle(t);
+    }
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await settle(t);
+    await shot(t, 'crews');
+    await t.tap(find.text('Call them in'));
+    await settle(t);
+    expect((socket.sent.singleWhere((s) => s.event == 'CREATE_PARTY').data! as Map)['crewId'], 'c2');
+    await close(t);
+  });
+
+  testWidgets('small window shows only the video', (t) async {
+    await open(t);
+    await enter(t, snapshot(members: crowd, queue: songs, playing: true, elapsed: 20000));
+    showPeople(t.element(find.text('Up next')));
+    await settle(t);
+    Native.floating.value = true;
+    await settle(t);
+    expect(find.text("Who's here"), findsNothing);
+    expect(find.text('Up next'), findsNothing);
+    Native.floating.value = false;
+    await settle(t);
+    expect(find.text('Up next'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('recap film', (t) async {
+    final film = RecapFilm(
+      Recap(
+        name: "Meera's party on the roof",
+        songs: 23,
+        minutes: 84,
+        people: 7,
+        reactions: 312,
+        topEmoji: '🔥',
+        topTitle: 'Naatu Naatu',
+        topDj: const RecapPerson('Dev', '🥭', 131),
+        crowd: const ['🥭', '🐯', '🪩', '🎧', '🐸', '🦎', '🦄'],
+      ),
+      1,
+      logo: await t.runAsync(() async {
+        final codec = await ui.instantiateImageCodec(await File('assets/new_sync_music_foreground.png').readAsBytes(), targetWidth: 160);
+        return (await codec.getNextFrame()).image;
+      }),
+    );
+    t.view.physicalSize = const Size(1440, 1280);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    const times = [0.3, 1.2, 1.8, 2.2, 4.0, 6.3, 7.3, 9.0];
+    await t.pumpWidget(
+      Center(
+        child: CustomPaint(size: const Size(1440, 1280), painter: _Sheet(film, times)),
+      ),
+    );
+    await expectLater(find.byType(CustomPaint).first, matchesGoldenFile('shots/film.png'));
+  });
+
   testWidgets('recap', (t) async {
     await open(t);
     await enter(t, snapshot(members: crowd, queue: songs, playing: true, elapsed: 20000));
@@ -303,6 +424,9 @@ void main() {
         'topTrack': {'title': 'Naatu Naatu', 'videoId': 'x', 'hype': 88, 'addedBy': '🥭 Dev'},
         'topDj': {'name': 'Dev', 'avatar': '🥭', 'score': 131},
         'bestGuesser': {'name': 'Chioma', 'avatar': '🪩', 'score': 6},
+        'crowd': [
+          for (final a in ['🥭', '🐯', '🪩', '🎧', '🐸', '🦎', '🦄']) {'avatar': a, 'name': 'x'},
+        ],
       },
     });
     await settle(t);

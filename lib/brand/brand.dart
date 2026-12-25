@@ -6,6 +6,7 @@
 /// Flat colour only. No gradients, blur or glow.
 library;
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'package:flutter/services.dart';

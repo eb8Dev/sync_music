@@ -1,6 +1,6 @@
 """Every character in Sync Music, drawn and animated in one place.
 
-    python3 characters/build.py
+    python3 characters/build.py path/to/sync-music-web/src/lib/characters.json
 
 writes characters/scene.rml (open it with the Rive CLI to preview or edit a copy) and
 assets/characters.json, which the app plays with lib/brand/character.dart. The web site keeps its own
@@ -272,7 +272,14 @@ CAST=[ # emoji, name, front acc (pivot, shapes), face dict, body shapes, back ac
 ('Boo','👻',dict(eyes=eye(18,-12,16,24),mouth=16,smile=smile(7,6),extra=cheeks(35,8,PINK,.6),body=[G(bez('M 0 -62 C 36 -62 54 -38 54 -4 L 54 46 C 54 60 40 62 36 50 C 32 40 22 40 18 50 C 13 62 -13 62 -18 50 C -22 40 -32 40 -36 50 C -40 62 -54 60 -54 46 L -54 -4 C -54 -38 -36 -62 0 -62 Z'),'FFDCD0F7',stick=True,name='Body')],back=((0,10),[G(el(26,20),'FFDCD0F7',x=s*58,y=6,r=-.5*s,stick=True,name='Hand') for s in(-1,1)]))),
 ('Bolt','🤖',dict(eyes=eye(18,-10,13,18,LIME),mouth=11,smile=G(bez('M -10 0 C -5 7 5 7 10 0'),None,LIME,4.5,name='Smile'),openc=LIME,extra=[G(rc(86,58,20),I_,y=-3,name='Screen')]+[G(rc(12,6,3),'FF1A9C88',x=x,y=42,name='Vent') for x in(-18,0,18)],body=[G(rc(116,106,30),'FF35D6BE',y=5,stick=True,name='Body')],back=((0,-44),[G(el(19,19),PINK,y=-34,stick=True,name='Bulb'),G(poly([(0,6),(0,-26)],0,False),None,'FF1A9C88',8,stick=True,name='Antenna')]))),
 ('Slay','🧢',dict(front=((0,-22),[G(rc(20,9,4),P_,y=-14,name='Badge'),G(bez('M -58 6 C -58 -34 -34 -48 0 -48 C 34 -48 58 -34 58 6 C 34 0 -34 0 -58 6 Z'),'FFFF5C97',stick=True,name='Dome'),G(bez('M 34 -6 C 58 -10 84 -4 86 8 C 80 16 54 12 40 8 Z'),'FFD0225F',stick=True,name='Brim')]),eyes=eye(19,4,13,17),lids=True,mouth=24,smile=G(bez('M -11 1 C -3 8 7 6 12 -3'),None,I_,4.5,name='Smirk'),extra=cheeks(37,16,'FF1A9C88',.7),body=[G(bez(blob),'FF35D6BE',stick=True,name='Body')])),
+# ── Earned ones. Keep them after the twelve: older faces are matched to one of the first twelve.
+('Axo','🦎',dict(back=((0,-6),[G(bez(f'M {s*44} {y} C {s*62} {y-6+d} {s*78} {y-8+d*2} {s*86} {y-10+d*3}'),None,'FFD0225F',9,stick=True,name='Gill') for s in(-1,1) for y,d in((-22,-6),(-4,-1),(14,4))]+[G(el(15,15),PINK,x=s*86,y=y,stick=True,name='Tip') for s in(-1,1) for y in(-50,-17,16)]),eyes=eye(30,-6,13,17),mouth=9,smile=smile(16,11),extra=cheeks(42,10,'FFFF5C97',.6)+[G(el(9,7),'FFFF8FB6',x=x,y=y,name='Freckle') for x,y in((-9,-38),(8,-43),(20,-34))],body=[G(bez('M 0 -50 C 42 -50 64 -28 64 6 C 64 42 40 58 0 58 C -40 58 -64 42 -64 6 C -64 -28 -42 -50 0 -50 Z'),'FFFFC2D6',stick=True,name='Body')])),
+('Comet','☄️',dict(eyes=eye(17,8,13,18),mouth=28,smile=smile(9,7),extra=cheeks(33,24,'FFFF5C97',.6)+[G(el(w_,h),'FF2B7FD6',x=x,y=y,op=.55,name='Crater') for x,y,w_,h in((-26,-14,17,14),(24,-20,11,9),(4,46,16,8))],body=[G(el(98,98),BLUE,y=10,stick=True,name='Rock')],back=((0,-6),[G(bez('M -20 -20 C -10 -52 14 -78 40 -92 C 32 -70 34 -56 40 -44 Z'),'FFFFFFFF',name='Tail core'),G(bez('M -46 -6 C -40 -56 -6 -88 28 -108 C 24 -92 26 -84 30 -76 C 44 -88 58 -94 74 -98 C 62 -78 60 -62 60 -44 C 58 -26 54 -8 46 6 Z'),'FFFFB627',stick=True,name='Tail')]))),
+('Luna','🌙',dict(front=((0,0),[G(poly([(0,-13),(3.5,-3.5),(13,0),(3.5,3.5),(0,13),(-3.5,3.5),(-13,0),(-3.5,-3.5)],1),'FFFFB627',x=46,y=-40,stick=True,name='Star')]),eyes=[G(el(13,18),I_,x=x,y=0,name='Eye') for x in(-30,2)],mouth=20,smile=G(bez('M -21 0 C -17 6 -11 6 -7 0'),None,I_,4.5,name='Smile'),extra=[G(el(16,10),PINK,x=x,y=11,op=.55,name='Cheek') for x in(-47,17)]+[G(el(w_,h),'FFD9C46A',x=x,y=y,op=.8,name='Crater') for x,y,w_,h in((-30,-30,14,11),(-14,42,17,11),(16,46,9,7))],body=[G(bez('M 16 -60 C -28 -66 -62 -38 -62 0 C -62 38 -34 60 4 58 C 32 57 52 42 60 20 C 44 30 30 24 25 8 C 18 -14 26 -34 44 -46 C 38 -54 28 -58 16 -60 Z'),'FFFFE79A',stick=True,name='Moon')])),
+('Uni','🦄',dict(front=((0,-50),[G(poly([(-6,-22),(9,-28)],0,False),None,'FFFF9D2E',4,name='Ridge'),G(poly([(-9,-8),(12,-13)],0,False),None,'FFFF9D2E',4,name='Ridge'),G(poly([(-13,4),(3,-46),(14,4)],3),'FFFFB627',stick=True,name='Horn')]),eyes=eye(22,-4),mouth=24,smile=smile(9,6),extra=cheeks(40,12,'FFFF5C97',.6)+[G(el(5,6),'FFB49BE0',x=s*8,y=14,name='Nostril') for s in(-1,1)]+[G(el(50,32),'FFE9DEFF',y=22,name='Muzzle')],body=[G(bez(blob),'FFFFFFFF',stick=True,name='Body')]+[G(bez(f'M {s*30} -44 C {s*30} -66 {s*42} -76 {s*52} -72 C {s*56} -58 {s*52} -44 {s*46} -34 Z'),'FFE9DEFF',stick=True,name='Ear') for s in(-1,1)],back=((40,-30),[G(el(d,d),c,x=x,y=y,stick=True,name='Mane') for x,y,d,c in((4,-14,34,PINK),(20,8,34,BLUE),(25,34,32,LIME),(20,60,28,'FFA982FF'))]))),
 ]
+# What it takes: friends you brought, or weeks in a row with a party.
+EARNED={'Axo':('friends',1),'Comet':('weeks',2),'Luna':('weeks',4),'Uni':('friends',5)}
 def avatar(ix,name,emoji,c):
     vm,vi,md,hy=nid(),nid(),nid(),nid(); ab,sm,sty=nid(),nid(),nid()
     N={k:nid() for k in('root','head','face','eyes','smile','open','front','back','front2','back2')}
@@ -403,6 +410,6 @@ def artboard(ab):
         anims[an_.get('name')]={'frames':int(an_.get('duration')),'loop':an_.get('loopValue')=='loop','tracks':tr}
     return {'w':int(ab.get('width')),'h':int(ab.get('height')),'root':root.get('c',[]),'anims':anims}
 doc=ET.fromstring(s); data={a.get('name'):artboard(a) for a in doc.iter('Artboard') if a.get('name')!='Loop'}
-data={'emoji':{n_:e_ for n_,e_,_ in CAST},'art':data}
-for p_ in('/../assets/characters.json','/../../sync-music-web/src/lib/characters.json'):
-    if os.path.isdir(os.path.dirname(HERE+p_)): json.dump(data,open(HERE+p_,'w'),ensure_ascii=False,separators=(',',':'))
+data={'emoji':{n_:e_ for n_,e_,_ in CAST},'earned':EARNED,'art':data}
+import sys  # pass the web site's copy as an argument to update it too
+for p_ in (HERE+'/../assets/characters.json',*sys.argv[1:]): json.dump(data,open(p_,'w'),ensure_ascii=False,separators=(',',':'))
