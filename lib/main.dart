@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/firebase_options.dart';
 import 'package:sync_music/screens/home.dart';
@@ -20,7 +21,7 @@ import 'package:sync_music/state/user.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(lightOnDark);
-  final prefs = await SharedPreferences.getInstance();
+  final (prefs, _) = await (SharedPreferences.getInstance(), Cast.load()).wait;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     if (!kIsWeb) {

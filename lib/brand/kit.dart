@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide Thumb;
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/socket_api.dart';
 
@@ -179,12 +180,25 @@ class RoundButton extends StatelessWidget {
   );
 }
 
+/// Someone's character, standing a little taller than its circle.
 class Avatar extends StatelessWidget {
-  const Avatar(this.emoji, {super.key, this.size = 44, this.color = C.plumUp, this.ring});
+  const Avatar(
+    this.emoji, {
+    super.key,
+    this.size = 44,
+    this.color = C.plumUp,
+    this.ring,
+    this.mood = Mood.idle,
+    this.hype = 0,
+    this.still = false,
+  });
   final String emoji;
   final double size;
   final Color color;
   final Color? ring;
+  final Mood mood;
+  final int hype;
+  final bool still;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -196,17 +210,27 @@ class Avatar extends StatelessWidget {
       color: color,
       border: ring == null ? null : Border.all(color: ring!, width: size * 0.06, strokeAlign: BorderSide.strokeAlignOutside),
     ),
-    child: Text(emoji, textScaler: TextScaler.noScaling, style: T.emoji(size * 0.52)),
+    child: OverflowBox(
+      maxWidth: size * 2,
+      maxHeight: size * 2,
+      child: Transform.translate(
+        offset: Offset(0, -size * 0.12),
+        child: Character(Cast.nameFor(emoji), width: size * 1.62, mood: mood, hype: hype, still: still),
+      ),
+    ),
   );
 }
 
 /// A few overlapping avatars and how many more.
 class AvatarStack extends StatelessWidget {
-  const AvatarStack(this.emojis, {super.key, this.total, this.size = 32, this.edge = C.ink, this.fill = C.plumUp});
+  const AvatarStack(this.emojis, {super.key, this.total, this.size = 32, this.edge = C.ink, this.fill = C.plumUp, this.mood});
   final List<String> emojis;
   final int? total;
   final double size;
   final Color edge, fill;
+
+  /// Leave out to keep them still.
+  final Mood? mood;
 
   @override
   Widget build(BuildContext context) {
@@ -218,10 +242,50 @@ class AvatarStack extends StatelessWidget {
         for (final (i, e) in shown.indexed)
           Align(
             widthFactor: i == shown.length - 1 ? 1 : 0.68,
-            child: Avatar(e, size: size, color: fill, ring: edge),
+            child: Avatar(e, size: size, color: fill, ring: edge, mood: mood ?? Mood.idle, still: mood == null),
           ),
         if (more > 0) ...[const SizedBox(width: 8), Text('+$more', style: T.body(14, weight: 700, color: edge == C.ink ? C.text : C.ink))],
       ],
+    );
+  }
+}
+
+/// Who added a song. The server sends "🥭 Dev"; we show Dev's character next to the name.
+class From extends StatelessWidget {
+  const From(this.who, {super.key, this.before = '', this.after = '', required this.style});
+  final String who, before, after;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final cut = who.indexOf(' ');
+    final emoji = cut > 0 && !RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(who.substring(0, cut)) ? who.substring(0, cut) : null;
+    return Text.rich(
+      TextSpan(
+        text: before,
+        children: [
+          if (emoji != null)
+            WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: SizedBox(
+                width: style.fontSize! * 1.75,
+                height: style.fontSize! * 1.3,
+                child: OverflowBox(
+                  maxWidth: double.infinity,
+                  maxHeight: double.infinity,
+                  child: Transform.translate(
+                    offset: Offset(-style.fontSize! * 0.15, -style.fontSize! * 0.2),
+                    child: Character(Cast.nameFor(emoji), width: style.fontSize! * 2.5, still: true),
+                  ),
+                ),
+              ),
+            ),
+          TextSpan(text: '${emoji == null ? who : who.substring(cut + 1)}$after'),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }

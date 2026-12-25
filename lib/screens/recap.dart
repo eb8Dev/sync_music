@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/room.dart';
@@ -90,6 +91,8 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                const Center(child: Character.duo(width: 330, mood: Mood.asleep)),
+                                const SizedBox(height: 20),
                                 const Headline("That's\na wrap.", size: 58),
                                 const SizedBox(height: 14),
                                 Text(state.endMessage ?? '', style: T.body(18, color: C.soft)),
@@ -119,19 +122,14 @@ class RecapCard extends StatelessWidget {
   final Recap recap;
   final Color paint;
 
-  Widget _award(String title, String who, String detail) => Padding(
+  Widget _award(String title, RecapPerson who, String detail) => Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
         Expanded(
-          child: Text(
-            who,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: T.body(17, weight: 750, color: C.ink),
-          ),
+          child: From('${who.avatar} ${who.name}', style: T.body(17, weight: 750, color: C.ink)),
         ),
         const SizedBox(width: 8),
         Text('$title, $detail', style: T.body(13, weight: 600, color: C.ink)),
@@ -187,9 +185,8 @@ class RecapCard extends StatelessWidget {
                     style: T.body(17, weight: 750, color: C.ink, height: 1.2),
                   ),
                 ],
-                if (recap.topDj != null) _award('best aux', '${recap.topDj!.avatar} ${recap.topDj!.name}', '${recap.topDj!.score} hype'),
-                if (recap.bestGuesser != null)
-                  _award('best guesser', '${recap.bestGuesser!.avatar} ${recap.bestGuesser!.name}', '${recap.bestGuesser!.score} right'),
+                if (recap.topDj != null) _award('best aux', recap.topDj!, '${recap.topDj!.score} hype'),
+                if (recap.bestGuesser != null) _award('best guesser', recap.bestGuesser!, '${recap.bestGuesser!.score} right'),
                 const SizedBox(height: 22),
                 Row(
                   children: [

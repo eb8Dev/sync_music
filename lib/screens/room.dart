@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/brand/reactions.dart';
@@ -98,6 +99,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         ),
         // The keyboard needs the space more than the controls do.
         if (!typing) NowPlaying(room: room, compact: size.height < 660),
+        if (!typing && size.height >= 740) Crowd(room: room),
         Expanded(
           child: _Panel(key: const ValueKey('panel'), room: room),
         ),
@@ -135,6 +137,83 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       ),
     ],
   );
+}
+
+/// Everyone in the party, lined up behind the panel. They dance while music plays, doze off when
+/// this phone loses the party, and jump when they react.
+class Crowd extends ConsumerStatefulWidget {
+  const Crowd({super.key, required this.room});
+  final Room room;
+
+  @override
+  ConsumerState<Crowd> createState() => _CrowdState();
+}
+
+class _CrowdState extends ConsumerState<Crowd> {
+  final _hype = <String, int>{};
+  late final StreamSubscription<String> _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = ref.read(partyProvider.notifier).jumps.listen((uid) => setState(() => _hype[uid] = (_hype[uid] ?? 0) + 1));
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final offline = ref.watch(partyProvider.select((s) => s.phase == PartyPhase.reconnecting));
+    final mood = offline ? Mood.asleep : (widget.room.playback.isPlaying ? Mood.dancing : Mood.idle);
+    return Press(
+      label: "See who's here",
+      depth: 0,
+      onTap: () => showPeople(context),
+      child: SizedBox(
+        height: 36,
+        width: double.infinity,
+        child: LayoutBuilder(
+          builder: (_, box) {
+            const width = 84.0; // the character itself is a bit over half of this
+            final people = widget.room.members.take(((box.maxWidth - 40) / 44).floor()).toList();
+            final step = math.min(62.0, (box.maxWidth - 40) / people.length);
+            return ClipRect(
+              clipper: const _BehindPanel(),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (final (i, m) in people.indexed)
+                    AnimatedPositioned(
+                      key: ValueKey(m.uid),
+                      duration: Motion.medium,
+                      curve: Motion.enter,
+                      top: -22,
+                      left: box.maxWidth / 2 + (i - (people.length - 1) / 2) * step - width / 2,
+                      child: PopIn(
+                        child: Character(Cast.nameFor(m.avatar), width: width, mood: mood, hype: _hype[m.uid] ?? 0),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuts the crowd off at the panel's edge but leaves room above for jumping.
+class _BehindPanel extends CustomClipper<Rect> {
+  const _BehindPanel();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -40, size.width, size.height);
+  @override
+  bool shouldReclip(_BehindPanel old) => false;
 }
 
 /// Party name, code, people and the menu.
@@ -176,6 +255,7 @@ class RoomBar extends ConsumerWidget {
               size: 30,
               edge: C.paints[room.themeIndex],
               fill: C.ink,
+              mood: room.playback.isPlaying ? Mood.dancing : Mood.idle,
             ),
           ),
         ),
@@ -348,6 +428,7 @@ class _LobbyLoop extends ConsumerWidget {
                     size: face,
                     color: m.uid == room.you ? (room.themeIndex == 0 ? C.gold : C.blue) : C.plum,
                     ring: C.paints[room.themeIndex],
+                    mood: countdownEndsAt != null ? Mood.dancing : Mood.idle,
                   ),
                 ),
               ),
@@ -477,10 +558,9 @@ class NowPlaying extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: T.body(19, weight: 750, color: C.ink),
                       ),
-                      Text(
-                        track == null ? 'Add something to keep it going' : (track.mystery ? 'Who queued this?' : 'From ${track.addedBy}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      From(
+                        track == null ? 'Add something to keep it going' : (track.mystery ? 'Who queued this?' : track.addedBy),
+                        before: track == null || track.mystery ? '' : 'From ',
                         style: T.body(14, weight: 600, color: C.ink),
                       ),
                     ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/screens/recap.dart';
@@ -134,7 +135,7 @@ class _JoiningViewState extends ConsumerState<JoiningView> {
                             mood: LoopMood.busy,
                             a: C.ink,
                             b: C.pink,
-                            child: Avatar(ref.watch(userProvider).avatar, size: 96, color: C.ink),
+                            child: Avatar(ref.watch(userProvider).avatar, size: 96, color: C.ink, mood: Mood.dancing),
                           ),
                           const SizedBox(height: 40),
                           const Headline('Getting you in', size: 38, color: C.ink),

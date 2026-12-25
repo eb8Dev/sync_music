@@ -153,10 +153,10 @@ class TrackRow extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: 650)),
-                        Text(
-                          '${track.pinned ? 'Next, from ' : ''}${track.addedBy}${track.durationMs == null ? '' : ', ${formatMs(track.durationMs!)}'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        From(
+                          track.addedBy,
+                          before: track.pinned ? 'Next, from ' : '',
+                          after: track.durationMs == null ? '' : ', ${formatMs(track.durationMs!)}',
                           style: T.body(14, color: C.soft),
                         ),
                       ],
@@ -292,7 +292,11 @@ class RevealCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('It was ${reveal.addedBy}', style: T.display(21, color: C.ink)),
+                    From(
+                      reveal.addedBy,
+                      before: 'It was ',
+                      style: T.display(21, color: C.ink),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       reveal.winners.isEmpty ? 'Nobody called it.' : '${reveal.winners.join(', ')} called it.',
@@ -422,7 +426,7 @@ class _Line extends StatelessWidget {
           mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (!mine) ...[follows ? const SizedBox(width: 34) : Avatar(line.avatar!, size: 34), const SizedBox(width: 8)],
+            if (!mine) ...[follows ? const SizedBox(width: 34) : Avatar(line.avatar!, size: 34, still: true), const SizedBox(width: 8)],
             Flexible(
               child: Column(
                 crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,

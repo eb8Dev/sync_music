@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/core/room.dart';
 import 'package:sync_music/screens/room.dart';
@@ -97,7 +98,12 @@ void showPeople(BuildContext context) => showPanel<void>(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                Avatar(m.avatar, color: m.uid == room.you ? C.blue : C.plumUp),
+                Avatar(
+                  m.avatar,
+                  size: 48,
+                  color: m.uid == room.you ? C.blue : C.plumUp,
+                  mood: room.playback.isPlaying ? Mood.dancing : Mood.idle,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

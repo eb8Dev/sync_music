@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/core/room.dart';
 import 'package:sync_music/core/sync_engine.dart';
 import 'package:sync_music/state/party.dart';
@@ -240,7 +241,16 @@ class EmptyStage extends StatelessWidget {
     child: Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(text, textAlign: TextAlign.center, style: T.display(26)),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Character.duo(width: 190, mood: Mood.waiting),
+              Text(text, style: T.display(26)),
+            ],
+          ),
+        ),
       ),
     ),
   );

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/main.dart';
 import 'package:sync_music/screens/video_stage.dart';
 import 'package:sync_music/state/party.dart';
@@ -27,13 +28,13 @@ Future<void> loadFonts() async {
 
 final crowd = [
   member('me', 'Meera', '🎧', host: true),
-  member('b', 'Ben', '🎸'),
+  member('b', 'Ben', '🐯'),
   member('c', 'Chioma', '🪩'),
   member('d', 'Dev', '🥭'),
   member('e', 'Ela', '🐸'),
 ];
 final songs = [
-  track(1, 'Kesariya, full song from Brahmastra', '🎸 Ben', uid: 'b'),
+  track(1, 'Kesariya, full song from Brahmastra', '🐯 Ben', uid: 'b'),
   track(2, 'Espresso', '🪩 Chioma', uid: 'c', voters: ['me', 'd', 'e'], ms: 175000),
   track(3, 'Naatu Naatu', '🥭 Dev', uid: 'd', voters: ['b'], ms: 211000),
   track(4, 'Not Like Us', '🎧 Meera', uid: 'me', ms: 274000),
@@ -47,7 +48,10 @@ class FixedPlayer extends PlayerNotifier {
 
 void main() {
   late FakeSocket socket;
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    await loadFonts();
+    Cast.read(await File('assets/characters.json').readAsString());
+  });
 
   Future<void> open(WidgetTester tester, {Size size = const Size(390, 844), bool isNew = false, bool last = false, double text = 1}) async {
     tester.view.physicalSize = size * 2;
@@ -78,7 +82,7 @@ void main() {
                   'nowPlaying': 'Naatu Naatu',
                   'memberCount': 14,
                   'themeIndex': 3,
-                  'avatars': ['🎸', '🪩', '🥭'],
+                  'avatars': ['👾', '🍒', '🔥'],
                   'isPlaying': true,
                 },
                 {
@@ -87,7 +91,7 @@ void main() {
                   'nowPlaying': 'Espresso',
                   'memberCount': 3,
                   'themeIndex': 2,
-                  'avatars': ['🐸', '📚', '🌙'],
+                  'avatars': ['👻', '😎', '🤖'],
                   'isPlaying': false,
                 },
               ],

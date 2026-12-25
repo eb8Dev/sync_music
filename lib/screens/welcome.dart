@@ -2,44 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/brand/brand.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/state/user.dart';
-
-const faces = [
-  '🎧',
-  '🎸',
-  '🎹',
-  '🎤',
-  '🎷',
-  '🎺',
-  '🥁',
-  '🎻',
-  '📼',
-  '💿',
-  '📻',
-  '🔥',
-  '⚡',
-  '✨',
-  '🌙',
-  '🌵',
-  '🧢',
-  '🖤',
-  '😎',
-  '👀',
-  '🧠',
-  '🕶️',
-  '🎩',
-  '🐸',
-  '🦋',
-  '🍒',
-  '🥭',
-  '🌶️',
-  '🛸',
-  '🪩',
-  '👾',
-  '🐯',
-];
 
 /// First launch: pick a face, type a name, done. No slides, no sign-up.
 class WelcomeScreen extends StatelessWidget {
@@ -93,7 +59,8 @@ class ProfileForm extends ConsumerStatefulWidget {
 
 class _ProfileFormState extends ConsumerState<ProfileForm> {
   late final _name = TextEditingController(text: ref.read(userProvider).name);
-  late String _face = ref.read(userProvider).avatar;
+  final faces = Cast.faces;
+  late String _face = Cast.faceFor(ref.read(userProvider).avatar);
   int _kick = 0;
 
   bool get _ok => _name.text.trim().isNotEmpty;
@@ -127,8 +94,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 if (widget.header != null) ...[widget.header!, const SizedBox(height: 28)],
                 Center(
                   child: SyncLoop(
-                    size: 148,
-                    stroke: 13,
+                    size: 176,
+                    stroke: 14,
                     kick: _kick,
                     mood: _ok ? LoopMood.synced : LoopMood.idle,
                     a: widget.onPaint ? C.ink : C.pink,
@@ -137,13 +104,23 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     child: PopIn(
                       key: ValueKey(_face),
                       from: 0.6,
-                      child: Text(_face, textScaler: TextScaler.noScaling, style: T.emoji(58)),
+                      child: SizedBox.square(
+                        dimension: 110,
+                        child: OverflowBox(
+                          maxWidth: 190,
+                          maxHeight: 190,
+                          child: Transform.translate(
+                            offset: const Offset(0, -12),
+                            child: Character(Cast.nameFor(_face), width: 172, mood: _ok ? Mood.dancing : Mood.idle, hype: _kick),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 22),
                 SizedBox(
-                  height: 116,
+                  height: 132,
                   child: GridView.builder(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
@@ -156,21 +133,18 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                     itemBuilder: (_, i) {
                       final on = faces[i] == _face;
                       return Press(
-                        label: 'Face ${faces[i]}',
+                        label: Cast.nameFor(faces[i]),
                         selected: on,
                         depth: 0.14,
                         onTap: () => setState(() {
                           _face = faces[i];
                           _kick++;
                         }),
-                        child: AnimatedContainer(
-                          duration: Motion.fast,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: on ? (widget.onPaint ? C.ink : C.gold) : ink.withValues(alpha: 0.12),
-                          ),
-                          child: Text(faces[i], textScaler: TextScaler.noScaling, style: T.emoji(26)),
+                        child: Avatar(
+                          faces[i],
+                          size: 62,
+                          color: on ? (widget.onPaint ? C.ink : C.gold) : ink.withValues(alpha: 0.12),
+                          hype: on ? _kick : 0,
                         ),
                       );
                     },

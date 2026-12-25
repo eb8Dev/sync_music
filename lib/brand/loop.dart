@@ -16,9 +16,6 @@ enum LoopMood {
 
 /// The loop from the icon, alive. Two arrows chase each other and close into a ring once everyone
 /// is in sync. It has weight: mood changes and [kick]s push it, friction slows it.
-///
-/// This is the app's one signature animation, kept behind this small interface so a Rive file could
-/// replace the painter without touching any screen.
 class SyncLoop extends StatefulWidget {
   const SyncLoop({
     super.key,

@@ -69,11 +69,15 @@ class PartyNotifier extends Notifier<PartyState> {
   late SocketApi _socket;
   late ServerClock _clock;
   final _reactions = StreamController<String>.broadcast();
+  final _jumps = StreamController<String>.broadcast();
   Timer? _pinger, _countdown, _reveal;
   int _systemId = 0;
 
   /// Reactions from everyone, including me, as they happen.
   Stream<String> get reactions => _reactions.stream;
+
+  /// Who reacted, so their character can jump.
+  Stream<String> get jumps => _jumps.stream;
 
   Analytics get _analytics => ref.read(analyticsProvider);
 
@@ -94,7 +98,11 @@ class PartyNotifier extends Notifier<PartyState> {
       ..on('REPLACED', (_) => _finish(PartyPhase.kicked, 'You joined from somewhere else, so this one stopped.'))
       ..on('CHAT_MESSAGE', (d) => _addChat(ChatLine.from(asMap(d))))
       ..on('INFO', (d) => _addChat(ChatLine(id: 'i${_systemId++}', text: '$d')))
-      ..on('REACTION', (d) => _reactions.add('${asMap(d)['emoji']}'))
+      ..on('REACTION', (d) {
+        final m = asMap(d);
+        _reactions.add('${m['emoji']}');
+        if (m['uid'] case final String uid) _jumps.add(uid);
+      })
       ..on('COUNTDOWN', (d) => _onCountdown(asInt(asMap(d)['ms']) ?? 3000))
       ..on('REVEAL', (d) => _onReveal(Reveal.from(asMap(d))));
     ref.onDispose(() {
@@ -102,6 +110,7 @@ class PartyNotifier extends Notifier<PartyState> {
       _countdown?.cancel();
       _reveal?.cancel();
       _reactions.close();
+      _jumps.close();
     });
     return PartyState(last: _readLast());
   }
@@ -347,6 +356,7 @@ class PartyNotifier extends Notifier<PartyState> {
 
   void react(String emoji) {
     _reactions.add(emoji);
+    if (state.room case final room?) _jumps.add(room.you);
     _quietly(_do('SEND_REACTION', {'emoji': emoji}));
   }
 }
