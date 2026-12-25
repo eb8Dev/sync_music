@@ -451,6 +451,28 @@ final pictures = <String, void Function(Canvas)>{
   },
 };
 
+// ---- Covers for the pages: name, width, height, and the part every screen shows ----
+
+const covers = [
+  ('youtube_banner', 2560.0, 1440.0, 1546.0, 423.0),
+  ('x_header', 1500.0, 500.0, 1300.0, 330.0),
+  ('facebook_cover', 1640.0, 624.0, 1200.0, 560.0),
+  ('linkedin_cover', 1128.0, 191.0, 1000.0, 170.0),
+];
+
+/// Words on the left, the crowd on the right, all inside the part that is never cut off.
+void cover(Canvas c, double width, double height, double safeW, double safeH) {
+  c.drawColor(C.pink, BlendMode.src);
+  final x = (width - safeW) / 2, y = (height - safeH) / 2;
+  final words = _text('Same song.\nSame second.', T.display(safeH * 0.27, width: 108, color: C.ink), safeW * 0.6, TextAlign.left);
+  words.paint(c, Offset(x + safeW * 0.02, height / 2 - words.height / 2));
+  const crowd = ['Tiger', 'Mango', 'Disco', 'Frog', 'Beat'];
+  final size = math.min(safeH * 0.95, safeW * 0.17);
+  for (final (i, n) in crowd.indexed) {
+    who(c, n, x + safeW * 0.98 - size * 0.32 - (crowd.length - 1 - i) * size * 0.5, y + safeH * 0.5 + size * 0.3, size, 0.3 + i * 0.03);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final home = '${Platform.environment['HOME']}/Documents/sync-music-launch';
@@ -564,6 +586,14 @@ void main() {
       tune.deleteSync();
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
+
+  test('covers', () async {
+    Directory('$home/pages').createSync(recursive: true);
+    for (final (name, width, height, safeW, safeH) in covers) {
+      final image = await shoot(width, height, 1, (c) => cover(c, width, height, safeW, safeH));
+      File('$home/pages/$name.png').writeAsBytesSync((await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+    }
+  });
 
   test('pictures', () async {
     for (final MapEntry(:key, value: draw) in pictures.entries) {
