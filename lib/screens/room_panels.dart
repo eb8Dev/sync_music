@@ -6,6 +6,7 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/room.dart';
 import 'package:sync_music/screens/room_tabs.dart';
@@ -32,7 +33,7 @@ void showQueue(BuildContext context) => showPanel<void>(
 );
 
 void showInvite(BuildContext context, WidgetRef ref) {
-  final link = '${ref.read(serverUrlProvider)}/join/';
+  final link = '${ref.read(siteUrlProvider)}/j/';
   final me = ref.read(partyProvider).room?.you ?? '';
   showPanel<void>(
     context,
@@ -196,6 +197,58 @@ void showPerson(BuildContext context, {required String uid, required String name
               if (gone && panel.mounted) Navigator.pop(panel);
             }),
           const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }),
+);
+
+/// The host picks when the music starts by itself.
+void showStartTime(BuildContext context) => showPanel<void>(
+  context,
+  title: 'When does it start?',
+  builder: (panel) => _WithRoom((_, ref, room) {
+    final party = ref.read(partyProvider.notifier);
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    Future<void> set(DateTime? at) async {
+      final ok = await act(panel, () => party.startAt(at));
+      if (ok && panel.mounted) Navigator.pop(panel);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'The first song starts by itself, at that exact second, on every phone that has the party open.',
+            style: T.body(16, color: C.soft),
+          ),
+          const SizedBox(height: 22),
+          if (newYearAhead(now) case final newYear? when newYear != midnight) ...[
+            Pill('As ${newYear.year} begins', onTap: () => set(newYear)),
+            const SizedBox(height: 10),
+            Pill('At midnight tonight', color: C.plumUp, textColor: C.text, onTap: () => set(midnight)),
+          ] else
+            Pill(startsYear(midnight) ? 'As ${midnight.year} begins' : 'At midnight', onTap: () => set(midnight)),
+          const SizedBox(height: 10),
+          Pill(
+            'Pick a time',
+            color: C.plumUp,
+            textColor: C.text,
+            onTap: () async {
+              final t = await showTimePicker(context: panel, initialTime: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 30))));
+              if (t == null) return;
+              final today = DateTime(now.year, now.month, now.day, t.hour, t.minute);
+              await set(today.isAfter(DateTime.now()) ? today : DateTime(now.year, now.month, now.day + 1, t.hour, t.minute));
+            },
+          ),
+          if (room.startsAt != null) ...[
+            const SizedBox(height: 10),
+            Pill('No set time', color: C.plumUp, textColor: C.text, onTap: () => set(null)),
+          ],
         ],
       ),
     );

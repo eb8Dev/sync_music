@@ -12,6 +12,7 @@ import 'package:sync_music/brand/reactions.dart';
 import 'package:sync_music/brand/string_bar.dart';
 import 'package:sync_music/core/playlist.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/add_song.dart';
 import 'package:sync_music/screens/party_flow.dart';
 import 'package:sync_music/screens/room_panels.dart';
@@ -385,18 +386,35 @@ class Lobby extends ConsumerWidget {
               if (first != null && room.isHost) ...[
                 const SizedBox(height: 10),
                 Pill(
-                  countdown != null ? 'Here we go' : 'Start the music',
+                  countdown != null
+                      ? 'Here we go'
+                      : room.startsAt != null
+                      ? 'Start it now instead'
+                      : 'Start the music',
                   icon: Icons.play_arrow_rounded,
                   color: C.ink,
                   textColor: C.text,
                   onTap: countdown != null ? null : () => act(context, ref.read(partyProvider.notifier).startWithCountdown),
                 ),
               ],
+              if (room.isHost && countdown == null)
+                Press(
+                  label: room.startsAt == null ? 'Start at a set time' : 'Change the start time',
+                  onTap: () => showStartTime(context),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Text(
+                      room.startsAt == null ? 'Start at a set time' : 'Change the time',
+                      textAlign: TextAlign.center,
+                      style: T.body(15, weight: 700, color: C.ink),
+                    ),
+                  ),
+                ),
               if (!room.isHost)
                 Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: Text(
-                    'The host starts the music',
+                    room.startsAt == null ? 'The host starts the music' : 'The music starts by itself. Stay here.',
                     textAlign: TextAlign.center,
                     style: T.body(15, weight: 650, color: C.ink),
                   ),
@@ -476,6 +494,8 @@ class _LobbyLoop extends ConsumerWidget {
             ),
           if (countdownEndsAt != null)
             _Countdown(endsAt: countdownEndsAt!, size: size)
+          else if (room.startsAt != null)
+            _StartsIn(room: room, size: size)
           else
             Press(
               label: 'Party code ${room.id.split('').join(' ')}. Tap to invite',
@@ -504,6 +524,86 @@ class _LobbyLoop extends ConsumerWidget {
 }
 
 /// Counts on the server's clock, so every phone shows the same number at the same time.
+/// The wait for a set time, counted on the server's clock so every phone shows the same second.
+class _StartsIn extends ConsumerStatefulWidget {
+  const _StartsIn({required this.room, required this.size});
+  final Room room;
+  final double size;
+
+  @override
+  ConsumerState<_StartsIn> createState() => _StartsInState();
+}
+
+class _StartsInState extends ConsumerState<_StartsIn> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick();
+  }
+
+  void _tick() {
+    final left = widget.room.startsAt! - ref.read(clockProvider).now;
+    if (left <= 10000 && left > -500) HapticFeedback.mediumImpact();
+    if (mounted) setState(() {});
+    _timer = Timer(Duration(milliseconds: left % 1000 + 5), _tick);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final at = DateTime.fromMillisecondsSinceEpoch(widget.room.startsAt!);
+    final text = countdownText(widget.room.startsAt! - ref.read(clockProvider).now);
+    final last = text.length < 3; // the final ten
+    final size = widget.size;
+    return Press(
+      label: 'Starts in $text. Tap to invite',
+      onTap: () => showInvite(context, ref),
+      child: SizedBox(
+        width: size * 0.54,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: PopIn(
+                key: ValueKey(last ? text : ''),
+                from: 0.4,
+                child: Text(
+                  text,
+                  textScaler: TextScaler.noScaling,
+                  style: T
+                      .display(size * (last ? 0.34 : 0.15), width: last ? 130 : 112, weight: 900, color: C.ink)
+                      .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+              ),
+            ),
+            if (!last) ...[
+              const SizedBox(height: 6),
+              Text(
+                startsYear(at) ? 'to ${at.year}' : 'until ${TimeOfDay.fromDateTime(at).format(context)}',
+                textScaler: TextScaler.noScaling,
+                style: T.body(15, weight: 700, color: C.ink),
+              ),
+              Text(
+                '${widget.room.id}. Tap to invite',
+                textScaler: TextScaler.noScaling,
+                style: T.body(13, weight: 650, color: C.ink),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Countdown extends ConsumerStatefulWidget {
   const _Countdown({required this.endsAt, required this.size});
   final int endsAt;
@@ -986,7 +1086,13 @@ class ReactionBar extends ConsumerWidget {
 }
 
 Future<void> shareInvite(WidgetRef ref, Room room) async {
-  final link = '${ref.read(serverUrlProvider)}/join/${room.id}?f=${room.you}';
-  final result = await SharePlus.instance.share(ShareParams(text: 'Listen with me on Sync Music. Same song, same second: $link'));
+  final link = '${ref.read(siteUrlProvider)}/j/${room.id}?f=${room.you}';
+  final result = await SharePlus.instance.share(
+    ShareParams(
+      text: room.startsAt != null && startsYear(DateTime.fromMillisecondsSinceEpoch(room.startsAt!))
+          ? "Let's start the new year on the same song, at the same second. Be here before 12: $link"
+          : 'Listen with me on Sync Music. Same song, same second: $link',
+    ),
+  );
   if (result.status == ShareResultStatus.success) ref.read(analyticsProvider).log('invite_shared');
 }

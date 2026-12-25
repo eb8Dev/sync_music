@@ -79,13 +79,21 @@ class RecapFilm {
   void _scene(Canvas c, int scene, double t) {
     final at = t - _cuts[scene];
     c.drawColor([paint1, C.plum, paint2, paint1][scene], BlendMode.src);
+    if (recap.newYear != null) _confetti(c, t, [paint1, C.plum, paint2, paint1][scene]);
     switch (scene) {
       case 0:
         // A dark stage, so both notes show on every colour.
         c.drawCircle(const Offset(180, 210), 92 * Motion.enter.transform((t / 0.5).clamp(0, 1)), Paint()..color = C.ink);
         _loop(c, const Offset(180, 210), 118, 26, t);
         _character(c, 'Duo', const Offset(180, 276), 230, t < 0.45 ? 'Waiting' : 'Synced', t < 0.45 ? t : t - 0.45);
-        _say(c, at, 0.15, recap.name, T.display(38, color: C.ink), 372);
+        _say(
+          c,
+          at,
+          0.15,
+          recap.newYear == null ? recap.name : 'Hello ${recap.newYear},\nfrom ${recap.name}',
+          T.display(38, color: C.ink),
+          372,
+        );
       case 1:
         final p = Curves.easeOutCubic.transform((at / 1.3).clamp(0, 1));
         final n = '${(recap.songs * p).round()}';
@@ -116,7 +124,15 @@ class RecapFilm {
         _character(c, dj == null ? crowd.first : Cast.nameFor(dj.avatar), const Offset(180, 470), 330, 'Dancing', t, jump: (at - 0.5) % 1);
         if (dj != null) _say(c, at, 0.5, '${dj.name} had the aux', T.display(25, width: 104, color: C.ink), 520, lines: 2);
       case 3:
-        _say(c, at, 0.1, 'Same song.\nSame second.', T.display(37, width: 104, color: C.ink), 64);
+        final year = recap.newYear;
+        _say(
+          c,
+          at,
+          0.1,
+          year == null ? 'Same song.\nSame second.' : 'Same second.\nHappy $year!',
+          T.display(37, width: 104, color: C.ink),
+          64,
+        );
         final p = Motion.enter.transform(((at - 0.6) / 0.45).clamp(0, 1));
         if (logo case final image? when p > 0) {
           paintImage(
@@ -130,6 +146,25 @@ class RecapFilm {
         _say(c, at, 0.9, 'Free, on Android and in any browser', T.body(16, weight: 650, color: C.ink), 214, lines: 1);
     }
     if (scene != 2) _people(c, t, scene == 3 ? Curves.easeOutBack.transform((at / 0.6).clamp(0, 1)) : 0);
+  }
+
+  /// Paper falling in every colour but the one behind it.
+  void _confetti(Canvas c, double t, Color behind) {
+    final colors = [...C.paints, C.text]..remove(behind);
+    for (var i = 0; i < 46; i++) {
+      final speed = 70 + (i * 23.7) % 60, x = (i * 83.0) % 360 + math.sin(t * 2 + i) * 14;
+      final y = ((i * 131.3) % 700 + t * speed) % 700 - 30;
+      c
+        ..save()
+        ..translate(x, y)
+        ..rotate(t * (1 + i % 3) + i)
+        ..scale(1, math.cos(t * 5 + i).abs() * 0.8 + 0.2)
+        ..drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(-5, -7, 10, 14), const Radius.circular(3)),
+          Paint()..color = colors[i % colors.length],
+        )
+        ..restore();
+    }
   }
 
   /// The crowd peeks over the bottom edge, and stands up for the finale.

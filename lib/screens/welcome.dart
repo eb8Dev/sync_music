@@ -5,6 +5,7 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/user.dart';
@@ -61,7 +62,13 @@ class ProfileForm extends ConsumerStatefulWidget {
 
 class _ProfileFormState extends ConsumerState<ProfileForm> {
   late final _name = TextEditingController(text: ref.read(userProvider).name);
-  final faces = Cast.faces;
+  late final faces = [
+    for (final f in Cast.faces)
+      if (Cast.earned[f] case (by: 'newYear', :final count) when !canStillEarnNewYear(count, today()) && !ref.read(meProvider).has(f))
+        ...const <String>[]
+      else
+        f,
+  ];
   late String _face = Cast.faceFor(ref.read(userProvider).avatar);
   int _kick = 0;
 

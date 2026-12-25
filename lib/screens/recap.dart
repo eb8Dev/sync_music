@@ -82,7 +82,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
           : await _picture();
       if (!mounted) return;
       final result = await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path)], text: 'Our party on Sync Music ${ref.read(serverUrlProvider)}'),
+        ShareParams(files: [XFile(file.path)], text: 'Our party on Sync Music ${ref.read(siteUrlProvider)}'),
       );
       if (result.status == ShareResultStatus.success) ref.read(analyticsProvider).log(film ? 'recap_video_shared' : 'recap_shared');
     } on FilmCancelled {

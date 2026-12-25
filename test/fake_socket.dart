@@ -70,6 +70,7 @@ Map<String, dynamic> snapshot({
   Map<String, dynamic> settings = const {},
   Map<String, dynamic> votes = const {},
   List<Map<String, dynamic>> chat = const [],
+  int? startsIn,
 }) {
   final now = DateTime.now().millisecondsSinceEpoch;
   return {
@@ -86,6 +87,7 @@ Map<String, dynamic> snapshot({
     'votes': votes,
     'chat': chat,
     'hostPresent': true,
+    'startsAt': startsIn == null ? null : now + startsIn,
     'playback': {'isPlaying': playing, 'currentIndex': index, 'startedAt': now - elapsed, 'elapsed': elapsed},
   };
 }

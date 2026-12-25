@@ -17,6 +17,7 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/film.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/services/native.dart';
 import 'package:sync_music/main.dart';
 import 'package:sync_music/core/playlist.dart';
@@ -136,10 +137,12 @@ void main() {
     bool isNew = false,
     bool last = false,
     bool lists = false,
+    DateTime? date,
     double text = 1,
   }) async {
     Cast.clock = () => tester.binding.clock.now();
     Cast.random = math.Random(7);
+    today = () => date ?? DateTime(2026, 11, 3);
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     tester.platformDispatcher.textScaleFactorTestValue = text;
@@ -378,6 +381,28 @@ void main() {
     await close(t);
   });
 
+  testWidgets('new year', (t) async {
+    await open(t, date: DateTime(2026, 12, 29, 20));
+    await shot(t, 'ny_home');
+    await t.tap(find.bySemanticsLabel(RegExp('first second of 2027')));
+    await settle(t);
+    final sent = socket.sent.map((s) => s.event);
+    expect(sent, contains('CREATE_PARTY'));
+    socket.push('PARTY_STATE', snapshot(theme: 4, members: crowd, queue: songs, startsIn: 3 * 3600000 + 754000));
+    await settle(t);
+    await shot(t, 'ny_lobby');
+    await t.tap(find.text('Change the time'));
+    await settle(t);
+    await shot(t, 'ny_time');
+    await t.tap(find.text('No set time'));
+    await settle(t);
+    expect((socket.sent.lastWhere((s) => s.event == 'SCHEDULE').data! as Map)['at'], null);
+    socket.push('PARTY_PATCH', {'rev': 2, 'startsAt': DateTime.now().millisecondsSinceEpoch + 7000});
+    await settle(t);
+    await shot(t, 'ny_last');
+    await close(t);
+  });
+
   testWidgets('recap film', (t) async {
     final film = RecapFilm(
       Recap(
@@ -407,6 +432,26 @@ void main() {
       ),
     );
     await expectLater(find.byType(CustomPaint).first, matchesGoldenFile('shots/film.png'));
+    final ny = RecapFilm(
+      const Recap(
+        name: "Meera's",
+        songs: 31,
+        people: 6,
+        minutes: 142,
+        topTitle: 'Terrace Lights',
+        topDj: RecapPerson('Dev', '🥭', 9),
+        crowd: ['🎆', '🐯', '🪩', '🎧', '🐸', '🥭'],
+        newYear: 2027,
+      ),
+      4,
+      logo: film.logo,
+    );
+    await t.pumpWidget(
+      Center(
+        child: CustomPaint(size: const Size(1440, 1280), painter: _Sheet(ny, times)),
+      ),
+    );
+    await expectLater(find.byType(CustomPaint).first, matchesGoldenFile('shots/ny_film.png'));
   });
 
   testWidgets('recap', (t) async {

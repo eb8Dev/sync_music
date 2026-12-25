@@ -2,12 +2,15 @@ import 'dart:async';
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/core/server_clock.dart';
 import 'package:sync_music/core/socket_api.dart';
 import 'package:sync_music/services/analytics_service.dart';
 import 'package:sync_music/services/remote_config_service.dart';
 import 'package:sync_music/state/user.dart';
 
+/// Where invite links lead. The site opens the party in any browser, or in the app.
+final siteUrlProvider = Provider<String>((ref) => 'https://sync-music-web.vercel.app');
 final serverUrlProvider = Provider<String>((ref) => RemoteConfigService().serverUrl);
 final socketProvider = Provider<SocketApi>((ref) => IoSocketApi(ref.watch(serverUrlProvider)));
 final clockProvider = Provider<ServerClock>((ref) => ServerClock());
@@ -71,7 +74,7 @@ class PartyNotifier extends Notifier<PartyState> {
   late ServerClock _clock;
   final _reactions = StreamController<String>.broadcast();
   final _jumps = StreamController<String>.broadcast();
-  Timer? _pinger, _countdown, _reveal;
+  Timer? _pinger, _countdown, _reveal, _party;
   int _systemId = 0;
 
   /// Reactions from everyone, including me, as they happen.
@@ -110,6 +113,7 @@ class PartyNotifier extends Notifier<PartyState> {
       _pinger?.cancel();
       _countdown?.cancel();
       _reveal?.cancel();
+      _party?.cancel();
       _reactions.close();
       _jumps.close();
     });
@@ -235,7 +239,18 @@ class PartyNotifier extends Notifier<PartyState> {
       _analytics.log('party_reached_2_people');
     }
     if (next.playback.isPlaying) _countdown?.cancel();
+    if (room.startsAt case final at? when next.playback.isPlaying && startsYear(DateTime.fromMillisecondsSinceEpoch(at))) _celebrate();
     state = state.copyWith(room: next, countdownEndsAt: next.playback.isPlaying ? () => null : null);
+  }
+
+  /// A year just began, right on the beat: everyone jumps and the room fills up.
+  void _celebrate() {
+    var left = 36;
+    _party = Timer.periodic(const Duration(milliseconds: 220), (t) {
+      _reactions.add(const ['🎆', '🎉', '🥂', '✨'][left % 4]);
+      if (left % 4 == 0) state.room?.members.forEach((m) => _jumps.add(m.uid));
+      if (--left == 0) t.cancel();
+    });
   }
 
   void _addChat(ChatLine line) {
@@ -337,6 +352,9 @@ class PartyNotifier extends Notifier<PartyState> {
   Future<void> joinCrew() => _do('JOIN_CREW');
   Future<void> endParty() => _do('END_PARTY');
   Future<void> startWithCountdown() => _do('COUNTDOWN');
+
+  /// The music starts by itself then, for everyone. Null calls it off.
+  Future<void> startAt(DateTime? time) => _do('SCHEDULE', {'at': time?.millisecondsSinceEpoch});
   Future<void> togglePlay() => _do(state.room?.playback.isPlaying == true ? 'PAUSE' : 'PLAY');
   Future<void> seek(Duration to) => _do('SEEK', {'position': to.inMilliseconds / 1000});
   Future<void> goTo(int index) => _do('CHANGE_INDEX', {'newIndex': index});

@@ -20,8 +20,8 @@ abstract final class Cast {
 
   static List<String> get faces => _names.keys.toList();
 
-  /// Faces you have to earn, by bringing friends or by partying weeks in a row.
-  static final Map<String, ({bool friends, int count})> earned = {};
+  /// Faces you have to earn, by bringing friends, partying weeks in a row, or being there as a year began.
+  static final Map<String, ({String by, int count})> earned = {};
 
   static Future<void> load() async => read(await rootBundle.loadString('assets/characters.json'));
 
@@ -29,7 +29,7 @@ abstract final class Cast {
     final data = jsonDecode(source) as Map<String, dynamic>;
     (data['emoji'] as Map).forEach((name, emoji) => _names['$emoji'] = '$name');
     (data['earned'] as Map).forEach((name, e) {
-      earned['${(data['emoji'] as Map)[name]}'] = (friends: (e as List)[0] == 'friends', count: e[1] as int);
+      earned['${(data['emoji'] as Map)[name]}'] = (by: '${(e as List)[0]}', count: e[1] as int);
     });
     (data['art'] as Map).forEach((name, art) => _art['$name'] = _Art(art as Map<String, dynamic>));
   }

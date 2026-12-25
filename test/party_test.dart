@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_music/core/links.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/core/socket_api.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
@@ -132,5 +133,32 @@ void main() {
     expect(parseInviter('K7RQ2M'), null);
     await party().join('K7RQ2M', from: parseInviter(link));
     expect((socket.sent.singleWhere((s) => s.event == 'JOIN_PARTY').data! as Map)['from'], '0123456789abcdef');
+  });
+
+  test('when the year begins with the first song, the room goes wild', () async {
+    await enter();
+    final thrown = <String>[];
+    party().reactions.listen(thrown.add);
+    socket.push('PARTY_PATCH', {'rev': 2, 'startsAt': DateTime(2027).millisecondsSinceEpoch});
+    expect(state().room!.startsAt, DateTime(2027).millisecondsSinceEpoch);
+    socket.push('PARTY_PATCH', {
+      'rev': 3,
+      'startsAt': null,
+      'playback': {'isPlaying': true, 'currentIndex': 0, 'startedAt': 1, 'elapsed': 0},
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(thrown, isNotEmpty);
+    expect(state().room!.startsAt, null);
+  });
+
+  test('the countdown reads well from days to the last second', () {
+    expect(
+      [
+        for (final s in [200000, 7505, 65, 10, 1, -1]) countdownText(s * 1000),
+      ],
+      ['2 days', '2:05:05', '1:05', '10', '1', '0'],
+    );
+    expect(newYearAhead(DateTime(2026, 12, 26)), null);
+    expect(newYearAhead(DateTime(2026, 12, 30)), DateTime(2027));
   });
 }

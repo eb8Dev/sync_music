@@ -180,9 +180,10 @@ class CrewCard extends ConsumerWidget {
 
 /// What it takes to get a face, in a few words.
 String howToEarn(String face) => switch (Cast.earned[face]) {
-  (friends: true, count: 1) => 'Bring a friend to a party',
-  (friends: true, :final count) => 'Bring $count friends',
-  (friends: false, :final count) => 'Party $count weeks in a row',
+  (by: 'friends', count: 1) => 'Bring a friend to a party',
+  (by: 'friends', :final count) => 'Bring $count friends',
+  (by: 'newYear', count: _) => "Hear a song with friends as the new year begins",
+  (by: _, :final count) => 'Party $count weeks in a row',
   null => '',
 };
 
@@ -199,7 +200,11 @@ void showEarned(BuildContext context, WidgetRef ref, String face) => showPanel<v
         Text('${Cast.nameFor(face)} is yours', textAlign: TextAlign.center, style: T.display(30)),
         const SizedBox(height: 8),
         Text(
-          Cast.earned[face]?.friends ?? true ? 'For bringing people in.' : 'For showing up, week after week.',
+          switch (Cast.earned[face]?.by) {
+            'friends' => 'For bringing people in.',
+            'newYear' => 'For starting the year together. Nobody can get it after today.',
+            _ => 'For showing up, week after week.',
+          },
           textAlign: TextAlign.center,
           style: T.body(16, color: C.soft),
         ),

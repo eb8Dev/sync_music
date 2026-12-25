@@ -9,7 +9,9 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/brand/loop.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/core/links.dart';
+import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/playlists.dart';
 import 'package:sync_music/screens/scan.dart';
@@ -96,6 +98,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     await act(context, () => ref.read(partyProvider.notifier).create(name: crew.name, crewId: crew.id));
   }
 
+  Future<void> _startNewYear(DateTime midnight) async {
+    final party = ref.read(partyProvider.notifier);
+    await act(context, () async {
+      await party.create(name: 'Hello ${midnight.year}');
+      await party.startAt(midnight);
+    });
+    ref.read(analyticsProvider).log('new_year_party');
+  }
+
   Future<void> _start() async {
     final setup = await showPanel<({String name, bool movie, bool open})>(
       context,
@@ -163,6 +174,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         const SizedBox(height: 32),
                         Rise(child: Headline('Press play.\nEveryone\nhears it.')),
                         const SizedBox(height: 26),
+                        if (newYearAhead(today()) case final midnight?) ...[
+                          Rise(
+                            order: 1,
+                            child: _NewYearTile(year: midnight.year, onTap: () => _startNewYear(midnight)),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Rise(order: 1, child: _StartTile(onTap: _start)),
                         const SizedBox(height: 12),
                         Rise(
@@ -197,6 +215,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
+}
+
+/// Here for the last days of the year.
+class _NewYearTile extends StatelessWidget {
+  const _NewYearTile({required this.year, required this.onTap});
+  final int year;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Press(
+    onTap: onTap,
+    label: 'Start a party for the first second of $year',
+    depth: 0.03,
+    child: Container(
+      height: 168,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: C.violet, borderRadius: BorderRadius.circular(32)),
+      child: Stack(
+        children: [
+          const Positioned(right: -46, bottom: -40, child: Character('Spark', width: 216, mood: Mood.dancing)),
+          Positioned(
+            left: 24,
+            top: 22,
+            bottom: 20,
+            width: 186,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Headline('Hello $year,\ntogether', size: 27, color: C.ink),
+                const Spacer(),
+                Text('One song for all of you, at 12:00:00.', style: T.body(14, weight: 650, color: C.ink, height: 1.25)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _StartTile extends StatelessWidget {

@@ -152,6 +152,9 @@ class Recap {
 
   /// Faces of the people who were there.
   final List<String> crowd;
+
+  /// Set when the party saw this year begin.
+  final int? newYear;
   const Recap({
     required this.name,
     this.songs = 0,
@@ -165,6 +168,7 @@ class Recap {
     this.topDj,
     this.bestGuesser,
     this.crowd = const [],
+    this.newYear,
   });
   static Recap? from(dynamic v) {
     if (v is! Map) return null;
@@ -182,6 +186,7 @@ class Recap {
       topDj: RecapPerson.from(v['topDj']),
       bestGuesser: RecapPerson.from(v['bestGuesser']),
       crowd: mapList(v['crowd'], (p) => '${p['avatar']}'),
+      newYear: asInt(v['newYear']),
     );
   }
 }
@@ -195,6 +200,9 @@ class Room {
   final Playback playback;
   final PartySettings settings;
   final SkipVotes votes;
+
+  /// Server time when the music starts by itself.
+  final int? startsAt;
 
   /// The crew this party belongs to, with everyone in it by public id.
   final ({String id, String name, List<String> members})? crew;
@@ -213,6 +221,7 @@ class Room {
     this.settings = const PartySettings(),
     this.votes = const SkipVotes(),
     this.crew,
+    this.startsAt,
   });
 
   factory Room.from(Map<String, dynamic> m) =>
@@ -232,6 +241,7 @@ class Room {
     playback: p.containsKey('playback') ? Playback.from(asMap(p['playback'])) : playback,
     settings: p.containsKey('settings') ? PartySettings.from(asMap(p['settings'])) : settings,
     votes: p.containsKey('votes') ? SkipVotes.from(asMap(p['votes'])) : votes,
+    startsAt: p.containsKey('startsAt') ? asInt(p['startsAt']) : startsAt,
     crew: p.containsKey('crew') ? _crew(p['crew']) : crew,
   );
 

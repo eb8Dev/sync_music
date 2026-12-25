@@ -26,17 +26,28 @@ class Crew {
 /// What the server remembers about me between parties.
 class Me {
   final int friends, weeks, best;
+
+  /// The last year they saw begin at a party.
+  final int newYear;
   final List<Crew> crews;
-  const Me({this.friends = 0, this.weeks = 0, this.best = 0, this.crews = const []});
+  const Me({this.friends = 0, this.weeks = 0, this.best = 0, this.newYear = 0, this.crews = const []});
 
   bool has(String face) => switch (Cast.earned[face]) {
     null => true,
-    (friends: true, :final count) => friends >= count,
-    (friends: false, :final count) => best >= count,
+    (by: 'friends', :final count) => friends >= count,
+    (by: 'newYear', :final count) => newYear >= count,
+    (by: _, :final count) => best >= count,
   };
 
-  Me withProgress(Map<String, dynamic> p) =>
-      Me(friends: asInt(p['friends']) ?? friends, weeks: asInt(p['weeks']) ?? weeks, best: asInt(p['best']) ?? best, crews: crews);
+  Me withCrews(List<Crew> crews) => Me(friends: friends, weeks: weeks, best: best, newYear: newYear, crews: crews);
+
+  Me withProgress(Map<String, dynamic> p) => Me(
+    friends: asInt(p['friends']) ?? friends,
+    weeks: asInt(p['weeks']) ?? weeks,
+    best: asInt(p['best']) ?? best,
+    newYear: asInt(p['newYear']) ?? newYear,
+    crews: crews,
+  );
 }
 
 class MeNotifier extends Notifier<Me> {
@@ -61,8 +72,10 @@ class MeNotifier extends Notifier<Me> {
   void _progress(Map<String, dynamic> p, {List<Crew>? crews}) {
     final before = state;
     final next = before.withProgress(p);
-    state = Me(friends: next.friends, weeks: next.weeks, best: next.best, crews: crews ?? before.crews);
-    ref.read(prefsProvider).setString(_key, jsonEncode({'friends': next.friends, 'weeks': next.weeks, 'best': next.best}));
+    state = next.withCrews(crews ?? before.crews);
+    ref
+        .read(prefsProvider)
+        .setString(_key, jsonEncode({'friends': next.friends, 'weeks': next.weeks, 'best': next.best, 'newYear': next.newYear}));
     for (final face in Cast.earned.keys) {
       if (!before.has(face) && next.has(face)) _earned.add(face);
     }
@@ -81,7 +94,7 @@ class MeNotifier extends Notifier<Me> {
 
   Future<void> leaveCrew(String id) async {
     await _socket.send('LEAVE_CREW', {'userId': ref.read(userProvider).id, 'crewId': id});
-    state = Me(friends: state.friends, weeks: state.weeks, best: state.best, crews: [...state.crews.where((c) => c.id != id)]);
+    state = state.withCrews([...state.crews.where((c) => c.id != id)]);
   }
 }
 
