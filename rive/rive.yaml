@@ -1,0 +1,9 @@
+name: sync_music
+main: Duo
+artboard:
+  width: 480
+  height: 360
+  background: "#150A26"
+logs:
+  file: build/rive.log
+  problems: build/problems.log
