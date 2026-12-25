@@ -23,7 +23,8 @@ platform :android do
   end
 
   # Uploads a pre-built AAB to a track.
-  # Options: aab:, track:, rollout: (fraction 0..1 for a staged production roll).
+  # Options: aab:, track:, rollout: (fraction 0..1 for a staged production roll),
+  # force: "1" makes the app insist on the update.
   desc "Upload an AAB to a Play track"
   lane :deploy do |o|
     staged = !o[:rollout].to_s.empty?
@@ -32,6 +33,7 @@ platform :android do
       track: o[:track] || "internal",
       release_status: staged ? "inProgress" : "completed",
       rollout: staged ? o[:rollout].to_s : nil,
+      in_app_update_priority: o[:force].to_s == "1" ? 5 : 0,
       skip_upload_apk: true,
       # Leave the store listing alone — only push the binary + changelog.
       skip_upload_metadata: true,

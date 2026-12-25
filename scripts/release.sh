@@ -37,6 +37,7 @@ VERSION_NAME=""
 DO_BUMP=1
 SYNC=1
 DRY_RUN=0
+FORCE=0
 
 usage() {
   cat <<'EOF'
@@ -45,6 +46,7 @@ release.sh — build a signed AAB and ship it to Google Play.
   scripts/release.sh                       Internal track, auto notes
   scripts/release.sh --production          Production, full rollout
   scripts/release.sh --production --rollout 0.2   Staged 20% production
+  scripts/release.sh --force               Make everyone update before using the app
   scripts/release.sh --version 1.1.0       Also bump the version name
   scripts/release.sh --notes "..."         Set release notes inline
   scripts/release.sh --notes-file PATH     Release notes from a file
@@ -65,6 +67,7 @@ while [[ $# -gt 0 ]]; do
     --notes)        NOTES="$2"; shift 2;;
     --notes-file)   NOTES_FILE="$2"; shift 2;;
     --version)      VERSION_NAME="$2"; shift 2;;
+    --force)        FORCE=1; shift;;
     --no-bump)      DO_BUMP=0; shift;;
     --no-sync)      SYNC=0; shift;;
     --dry-run)      DRY_RUN=1; shift;;
@@ -214,7 +217,8 @@ step "Uploading to Play ($TRACK)"
 ( cd android && fastlane android deploy \
     aab:"../$AAB" \
     track:"$TRACK" \
-    rollout:"$ROLLOUT" )
+    rollout:"$ROLLOUT" \
+    force:"$FORCE" )
 
 rm -f "$AAB.done" pubspec.yaml.rel.bak
 echo

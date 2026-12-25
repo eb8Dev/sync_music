@@ -4,6 +4,7 @@
     scripts/release.sh --internal                    # testers
     scripts/release.sh --production --rollout 0.2    # 20% of people
     scripts/release.sh --production                  # everyone
+    scripts/release.sh --production --force          # everyone, and they must update to go on
 
 It picks the next version code from Play, writes the release notes from `scripts/release_notes.txt` (500 characters at most), builds, signs and uploads. Commit the version bump it leaves behind. The store listing is never touched.
 

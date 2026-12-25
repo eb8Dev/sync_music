@@ -50,10 +50,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!kIsWeb && kReleaseMode && Platform.isAndroid) unawaited(_offerUpdate());
   }
 
-  /// Downloads the update while the app stays usable, instead of blocking the first screen.
+  /// Usually downloads the update while the app stays usable. A release marked urgent in Play fills
+  /// the screen until it's installed.
   Future<void> _offerUpdate() async {
     try {
-      final info = await InAppUpdate.checkForUpdate();
+      var info = await InAppUpdate.checkForUpdate();
+      while (info.updatePriority >= 4 && info.immediateUpdateAllowed && mounted) {
+        if (await InAppUpdate.performImmediateUpdate() != AppUpdateResult.userDeniedUpdate) return;
+        info = await InAppUpdate.checkForUpdate();
+      }
       if (info.updateAvailability != UpdateAvailability.updateAvailable || !info.flexibleUpdateAllowed) return;
       final result = await InAppUpdate.startFlexibleUpdate();
       if (result != AppUpdateResult.success || !mounted) return;
