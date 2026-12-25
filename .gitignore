@@ -50,3 +50,6 @@ AGENT_CONTEXT.md
 oldindex.js
 /android/build/
 /test/failures/
+
+/android/fastlane/report.xml
+/android/fastlane/README.md

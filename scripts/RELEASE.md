@@ -20,3 +20,5 @@ If the app needs something new from the server, put the server live first.
 **Once ever**
 
 In Play Console, open Users and permissions, invite that address, and give it Sync Music with "View app information", "Release apps to testing tracks" and "Release to production".
+
+**"This release includes the AD_ID permission"** can be about an old build still active on another track, because Play checks them all. Move the old tracks to the new build, or end those tests in Play Console.
