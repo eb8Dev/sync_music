@@ -464,7 +464,8 @@ const covers = [
 void cover(Canvas c, double width, double height, double safeW, double safeH) {
   c.drawColor(C.pink, BlendMode.src);
   final x = (width - safeW) / 2, y = (height - safeH) / 2;
-  final words = _text('Same song.\nSame second.', T.display(safeH * 0.27, width: 108, color: C.ink), safeW * 0.6, TextAlign.left);
+  const line = 'Same song.\nSame second.';
+  final words = _text(line, T.display(_fit(line, safeH * 0.36, 108, safeW * 0.46), width: 108, color: C.ink), safeW * 0.47, TextAlign.left);
   words.paint(c, Offset(x + safeW * 0.02, height / 2 - words.height / 2));
   const crowd = ['Tiger', 'Mango', 'Disco', 'Frog', 'Beat'];
   final size = math.min(safeH * 0.95, safeW * 0.17);
