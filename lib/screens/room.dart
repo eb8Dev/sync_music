@@ -101,7 +101,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
           body: SafeArea(
             bottom: false,
             child: room.inLobby
-                ? Lobby(room: room)
+                ? _lobby(room, paint)
                 : wide
                 ? _wide(room, size)
                 : _tall(room, size),
@@ -110,6 +110,31 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       ),
     );
   }
+
+  /// The player gets ready behind the lobby, so the first song starts the moment the wait is over.
+  /// It stays silent there: nothing plays until it is on screen.
+  Widget _lobby(Room room, Color paint) => Stack(
+    children: [
+      if (room.current != null)
+        Positioned(
+          top: 60,
+          left: 0,
+          right: 0,
+          height: 210,
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              child: KeyedSubtree(key: _stage, child: ref.watch(videoStageProvider)()),
+            ),
+          ),
+        ),
+      Positioned.fill(
+        child: ColoredBox(
+          color: paint,
+          child: Lobby(room: room),
+        ),
+      ),
+    ],
+  );
 
   Widget _player(Room room) => AspectRatio(
     // YouTube asks for at least 200 px of height, more than 16:9 gives a very narrow phone.
