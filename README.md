@@ -19,6 +19,8 @@ Point it at a local server with `--dart-define=SERVER_URL=http://10.0.2.2:3000`.
 
 **The recap video** is drawn by `lib/brand/film.dart`, set to a tune made in `lib/core/beat.dart`, and encoded by `VideoWriter.kt`. The web site has the same film in `src/lib/film.js`: change both together.
 
+**Privacy policy and terms** live in the web repository, in `legal/`.
+
 **The brand** comes from the icon: two notes, one loop. Blue is you, pink is your people, lime means in sync, gold is the thing to tap. Flat colour only.
 
 **Renders.** `flutter test test/shots_test.dart --update-goldens` draws every main screen into `test/shots/`, and fails if anything overflows. Pixels differ slightly between machines, so redraw them before comparing.

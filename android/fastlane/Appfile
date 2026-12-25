@@ -1,0 +1,2 @@
+json_key_file(ENV["PLAY_JSON_KEY"] || File.expand_path("~/.sync-music-secrets/play-service-account.json"))
+package_name("com.eb.sync_music")
