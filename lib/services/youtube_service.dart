@@ -32,7 +32,7 @@ class YouTubeService {
     final id = VideoId.parseVideoId(query.trim());
     if (id != null) {
       final v = await _yt.videos.get(id).timeout(const Duration(seconds: 12));
-      return [_song(v)];
+      return v.isLive ? const [] : [_song(v)]; // a live stream has no shared position to sync to
     }
     final fromServer = await _serverSearch(query);
     if (fromServer != null) return fromServer;
