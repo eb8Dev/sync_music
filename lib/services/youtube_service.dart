@@ -52,12 +52,13 @@ class YouTubeService {
       final body = json.decode(utf8.decode(res.bodyBytes)) as Map;
       return [
         for (final r in (body['results'] as List).cast<Map>())
-          Song.video(
-            videoId: '${r['videoId']}',
-            title: '${r['title']}',
-            artist: '${r['artist']}',
-            durationMs: (r['durationMs'] as num?)?.toInt(),
-          ),
+          if (r['durationMs'] != null) // live streams have no length, and can't be synced
+            Song.video(
+              videoId: '${r['videoId']}',
+              title: '${r['title']}',
+              artist: '${r['artist']}',
+              durationMs: (r['durationMs'] as num?)?.toInt(),
+            ),
       ];
     } catch (_) {
       _serverAgainAt = DateTime.now().add(const Duration(minutes: 5));
