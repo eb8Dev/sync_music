@@ -1,60 +1,79 @@
+import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:sync_music/core/playlist.dart';
+import 'package:sync_music/state/party.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
+final youtubeProvider = Provider<YouTubeService>((ref) {
+  final service = YouTubeService(ref.watch(serverUrlProvider));
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+/// Finds videos. Asks our server first, which uses the official YouTube API, and falls back to
+/// searching from the phone when the server has no key or has used up its daily quota.
 class YouTubeService {
-  final YoutubeExplode _yt = YoutubeExplode();
+  YouTubeService(this._server);
+  final String _server;
+  final _http = http.Client();
+  final _yt = YoutubeExplode();
+  DateTime _serverAgainAt = DateTime(0);
 
-  Future<List<Video>> searchVideos(String query) async {
-    try {
-      // 1. Check if it's a direct URL or ID
-      VideoId? videoId;
-      try {
-        videoId = VideoId(query);
-      } catch (_) {
-        // Not a valid ID/URL format
-      }
-
-      if (videoId != null) {
-        final video = await _yt.videos.get(videoId);
-        return [video];
-      }
-
-      // 2. Fallback to standard search
-      final searchList = await _yt.search.search(query);
-      return searchList.take(5).toList();
-    } catch (e) {
-      return [];
-    }
+  static String? playlistId(String text) {
+    final uri = Uri.tryParse(text.trim());
+    if (uri == null || !uri.host.contains('youtube.com')) return null;
+    final id = uri.queryParameters['list'];
+    // "RD…" lists are YouTube's endless mixes, which can't be read as a playlist.
+    return id == null || id.startsWith('RD') ? null : id;
   }
 
-  Future<Video?> getVideoDetails(String url) async {
+  Future<List<Song>> search(String query) async {
+    final id = VideoId.parseVideoId(query.trim());
+    if (id != null) {
+      final v = await _yt.videos.get(id).timeout(const Duration(seconds: 12));
+      return [_song(v)];
+    }
+    final fromServer = await _serverSearch(query);
+    if (fromServer != null) return fromServer;
+    final found = await _yt.search.search(query).timeout(const Duration(seconds: 12));
+    return found.where((v) => !v.isLive).take(12).map(_song).toList();
+  }
+
+  Future<List<Song>?> _serverSearch(String query) async {
+    if (DateTime.now().isBefore(_serverAgainAt)) return null;
     try {
-      return await _yt.videos.get(url);
-    } catch (e) {
+      final uri = Uri.parse('$_server/api/v1/search').replace(queryParameters: {'q': query.trim()});
+      final res = await _http.get(uri).timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) {
+        _serverAgainAt = DateTime.now().add(const Duration(minutes: 30));
+        return null;
+      }
+      final body = json.decode(utf8.decode(res.bodyBytes)) as Map;
+      return [
+        for (final r in (body['results'] as List).cast<Map>())
+          Song.video(
+            videoId: '${r['videoId']}',
+            title: '${r['title']}',
+            artist: '${r['artist']}',
+            durationMs: (r['durationMs'] as num?)?.toInt(),
+          ),
+      ];
+    } catch (_) {
+      _serverAgainAt = DateTime.now().add(const Duration(minutes: 5));
       return null;
     }
   }
 
-  Future<List<Video>> getPlaylistVideos(String url) async {
-    try {
-      final playlistId = PlaylistId(url);
-      final playlist = await _yt.playlists.getVideos(playlistId).take(15).toList();
-      return playlist;
-    } catch (e) {
-      return [];
-    }
+  Future<List<Song>> playlist(String id, {int max = 25}) async {
+    final videos = await _yt.playlists.getVideos(PlaylistId(id)).take(max).toList().timeout(const Duration(seconds: 20));
+    return videos.map(_song).toList();
   }
 
-  Future<bool> isVideoPlayable(String videoId) async {
-    try {
-      // Try to get manifest. If it fails, it's likely restricted or unplayable.
-      await _yt.videos.streamsClient.getManifest(videoId);      
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
+  Song _song(Video v) => Song.video(videoId: v.id.value, title: v.title, artist: v.author, durationMs: v.duration?.inMilliseconds);
 
   void dispose() {
     _yt.close();
+    _http.close();
   }
 }

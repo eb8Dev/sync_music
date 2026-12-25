@@ -48,6 +48,13 @@ Living checklist so nothing gets lost. Status: ✅ done · 🚧 in progress · �
 - ⬜ Wire the already-defined-but-unused `song_added` / `trigger_campaign`.
 - ⬜ Install attribution (note: Firebase Dynamic Links is shut down — need an alternative).
 
+## 6. Version 2.0 (new brand, new client, browser party)
+- ✅ Party state in one notifier, protocol v2 with acks and patches, drift correction, automatic rejoin.
+- ✅ New screens, pass the aux, upvotes, Mystery DJ, timed lyrics, recap card, browser party.
+- ✅ Events: `invite_shared`, `join_link_opened`, `party_joined`, `party_reached_2_people`, `first_song_added`, `connect_failed`, `recap_shared`.
+- ⬜ Test on real phones with the real YouTube player: sync, ads, screen off, background.
+- ⬜ Release the server first, then the web app, then the Android app.
+
 ---
 
 ## ⏸️ Needs YOU (manual)

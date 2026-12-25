@@ -51,13 +51,14 @@ We use the collected information for the following purposes:
 
 When you participate in a party on Sync Music:
 - Your username/display name is visible to other party members.
-- Other users can see your interactions (reactions, queue additions).
+- Other users can see your avatar, chat messages, votes, reactions and the songs you add.
 - The host can see that you are connected to the party.
 
 ### 4.2 Information Shared With Third Parties
 
 - **Firebase Services:** We share analytics, crash reports, and performance data with Google Firebase.
 - **YouTube:** When you search for or play music, YouTube collects data as per their policies.
+- **LRCLIB:** When you open the Lyrics tab, the song title is sent to lrclib.net to look up lyrics. Your name and ID are not sent.
 - **Legal Requirements:** We may disclose information if required by law or to protect our rights and safety.
 
 ### 4.3 Information We Do NOT Share

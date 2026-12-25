@@ -1,38 +1,21 @@
-import 'package:in_app_review/in_app_review.dart';
 import 'package:flutter/foundation.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SupportService {
-  final InAppReview _inAppReview = InAppReview.instance;
+  static const _listing = 'https://play.google.com/store/apps/details?id=com.eb.sync_music';
 
-  // Replace with your real package name
-  static const String _androidPackageName =
-      "com.eb.sync_music";
-
+  /// Google decides whether the prompt actually shows.
   Future<void> requestReview() async {
     try {
-      if (await _inAppReview.isAvailable()) {
-        await _inAppReview.requestReview();
-      } else {
-        await openStoreListing();
-      }
+      final review = InAppReview.instance;
+      if (await review.isAvailable()) await review.requestReview();
     } catch (e) {
-      debugPrint("Review error: $e");
-      await openStoreListing();
+      debugPrint('Review: $e');
     }
   }
 
-  /// Opens Google Play listing directly
   Future<void> openStoreListing() async {
-    final Uri playUri = Uri.parse(
-      "https://play.google.com/store/apps/details?id=$_androidPackageName",
-    );
-
-    if (!await launchUrl(
-      playUri,
-      mode: LaunchMode.externalApplication,
-    )) {
-      debugPrint("Could not open Play Store");
-    }
+    await launchUrl(Uri.parse(_listing), mode: LaunchMode.externalApplication).catchError((_) => false);
   }
 }

@@ -1,31 +1,31 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 
 class RemoteConfigService {
-  final FirebaseRemoteConfig _remoteConfig = FirebaseRemoteConfig.instance;
+  static const _defaultServerUrl = 'https://sync-music-server.onrender.com';
 
-  static const String _serverUrlKey = 'server_url';
-  static const String _defaultServerUrl = "https://sync-music-server.onrender.com";
-
+  /// Uses the values fetched last time and refreshes them in the background, so opening the app
+  /// never waits for the network.
   Future<void> initialize() async {
     try {
-      await _remoteConfig.setConfigSettings(RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 5),
-        minimumFetchInterval: const Duration(hours: 1),
-      ));
-
-      await _remoteConfig.setDefaults({
-        _serverUrlKey: _defaultServerUrl,
-      });
-
-      await _remoteConfig.fetchAndActivate();
-      debugPrint("Remote Config initialized. Server URL: ${getServerUrl()}");
+      final config = FirebaseRemoteConfig.instance;
+      await config.setConfigSettings(
+        RemoteConfigSettings(fetchTimeout: const Duration(seconds: 10), minimumFetchInterval: const Duration(hours: 1)),
+      );
+      await config.setDefaults({'server_url': _defaultServerUrl});
+      await config.activate();
+      config.fetch().catchError((Object e) => debugPrint('Remote config: $e'));
     } catch (e) {
-      debugPrint("Failed to initialize Remote Config: $e");
+      debugPrint('Remote config: $e');
     }
   }
 
-  String getServerUrl() {
-    return _remoteConfig.getString(_serverUrlKey);
+  String get serverUrl {
+    const override = String.fromEnvironment('SERVER_URL');
+    if (override.isNotEmpty) return override;
+    if (Firebase.apps.isEmpty) return _defaultServerUrl;
+    final url = FirebaseRemoteConfig.instance.getString('server_url');
+    return url.isEmpty ? _defaultServerUrl : url.replaceAll(RegExp(r'/$'), '');
   }
 }

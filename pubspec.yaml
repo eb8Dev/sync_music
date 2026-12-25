@@ -1,5 +1,5 @@
 name: sync_music
-description: "A flutter appliation to play synchroinzed music over multiple devices in realtime"
+description: "Play YouTube together, in sync, on every phone."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.1+0
+version: 2.0.0+20
 
 environment: 
   sdk: ^3.10.4
@@ -35,11 +35,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   socket_io_client: ^3.1.4
-  youtube_player_flutter: ^9.1.3
   flutter_inappwebview: ^6.1.5
   qr_flutter: ^4.1.0
   mobile_scanner: ^3.2.0
-  animated_list_plus: ^0.5.2
   youtube_explode_dart: ^3.0.5
   shared_preferences: ^2.2.0
   in_app_update: ^4.2.2
@@ -56,17 +54,13 @@ dependencies:
   share_plus: ^12.0.1
   app_links: ^7.0.0
   flutter_riverpod: ^3.2.0
-  equatable: ^2.0.8
   uuid: ^4.5.2
   flutter_native_splash: ^2.4.7
   package_info_plus: ^9.0.0
   cached_network_image: ^3.4.1
   http: ^1.6.0
   firebase_in_app_messaging: ^0.9.0+6
-  shimmer: ^3.0.0
-  image: ^4.7.2
   path_provider: ^2.1.5
-  font_awesome_flutter: ^10.12.0
 
 dev_dependencies:
   flutter_test:
@@ -101,8 +95,7 @@ flutter:
   # assets:
   #   - images/a_dot_burr.jpeg
   assets:
-    - assets/new_sync_music_background.png
-    - assets/music_note.png
+    - assets/new_sync_music_foreground.png
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
@@ -128,9 +121,12 @@ flutter:
   #       - asset: fonts/TrajanPro_Bold.ttf
   #         weight: 700
   fonts:
-    - family: EduSABeginner
+    - family: Anybody
       fonts:
-        - asset: assets/fonts/EduSABeginner.ttf
+        - asset: assets/fonts/Anybody.ttf
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest.ttf
 
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package

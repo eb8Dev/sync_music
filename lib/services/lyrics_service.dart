@@ -1,84 +1,85 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+class LyricLine {
+  final Duration at;
+  final String text;
+  const LyricLine(this.at, this.text);
+}
+
+class Lyrics {
+  final List<LyricLine> synced;
+  final String plain;
+  const Lyrics({this.synced = const [], this.plain = ''});
+  bool get isSynced => synced.isNotEmpty;
+}
+
 class LyricsService {
-  // Switched to LrcLib.net (Open Source, reliable)
-  static const String _searchUrl = 'https://lrclib.net/api/search';
+  LyricsService([http.Client? client]) : _http = client ?? http.Client();
+  final http.Client _http;
 
-  Future<String?> fetchLyrics(String videoTitle) async {
-    try {
-      // 1. Clean up title (Aggressive cleaning for Indian/Bollywood titles)
-      String cleanTitle = _cleanTitle(videoTitle);
-
-      // 2. Strategy A: Search with the full cleaned title
-      var lyrics = await _search(cleanTitle);
-      if (lyrics != null) return lyrics;
-
-      // 3. Strategy B: If title has " - ", try searching just the Song Name (part 2)
-      if (cleanTitle.contains(" - ")) {
-          final parts = cleanTitle.split(" - ");
-          if (parts.length >= 2) {
-             lyrics = await _search(parts[0].trim());
-             if (lyrics != null) return lyrics;
-          }
-      }
-
-      return "No lyrics found for '$cleanTitle'.";
-    } catch (e) {
-      // Rethrow so the UI can show the Retry button
-      rethrow;
+  /// Returns null when nobody has written these lyrics down. Throws when the lookup fails.
+  Future<Lyrics?> find(String title, String artist, int? durationMs) async {
+    final clean = cleanTitle(title);
+    final queries = {
+      clean,
+      if (clean.contains(' - ')) clean.split(' - ').last.trim(),
+      if (clean.contains(' - ')) clean.split(' - ').first.trim(),
+    }.where((q) => q.length > 1);
+    for (final q in queries) {
+      final hit = pick(await _search(q), durationMs);
+      if (hit != null) return hit;
     }
+    return null;
   }
 
-  Future<String?> _search(String query) async {
-      final url = Uri.parse('$_searchUrl?q=${Uri.encodeComponent(query)}');
-      
-      int attempts = 0;
-      while (attempts < 3) {
-        try {
-          final response = await http.get(url).timeout(const Duration(seconds: 10));
+  Future<List<dynamic>> _search(String q) async {
+    final res = await _http.get(Uri.https('lrclib.net', '/api/search', {'q': q})).timeout(const Duration(seconds: 10));
+    if (res.statusCode >= 500) throw Exception('lyrics ${res.statusCode}');
+    if (res.statusCode != 200) return const [];
+    return json.decode(utf8.decode(res.bodyBytes)) as List<dynamic>;
+  }
 
-          if (response.statusCode == 200) {
-            final List<dynamic> data = json.decode(response.body);
-            if (data.isEmpty) return null;
-
-            final match = data.firstWhere(
-              (item) => item['plainLyrics'] != null && (item['plainLyrics'] as String).isNotEmpty,
-              orElse: () => null,
-            );
-            return match != null ? match['plainLyrics'] : null;
-          } else {
-             // If server error (5xx), maybe retry. If 4xx, probably don't retry.
-             if (response.statusCode >= 500) {
-                throw Exception("Server Error: ${response.statusCode}");
-             }
-             // For 4xx errors, just return null (not found/bad request)
-             return null;
-          }
-        } catch (e) {
-          attempts++;
-          if (attempts >= 3) rethrow;
-          // Exponential backoff: 1s, 2s
-          await Future.delayed(Duration(seconds: attempts)); 
+  /// Timed lyrics only help when the recording has the same length, so check that first.
+  static Lyrics? pick(List<dynamic> results, int? durationMs) {
+    final songs = results.whereType<Map>().toList();
+    if (durationMs != null) {
+      for (final s in songs) {
+        final seconds = (s['duration'] as num?)?.toDouble();
+        final lines = parseLrc('${s['syncedLyrics'] ?? ''}');
+        if (seconds != null && lines.isNotEmpty && (seconds - durationMs / 1000).abs() <= 4) {
+          return Lyrics(synced: lines);
         }
       }
-      return null;
+    }
+    for (final s in songs) {
+      final plain = '${s['plainLyrics'] ?? ''}'.trim();
+      if (plain.isNotEmpty) return Lyrics(plain: plain);
+    }
+    return null;
   }
 
-  String _cleanTitle(String title) {
-    // 1. Remove bracketed content (...) and [...]
-    var cleaned = title
-        .replaceAll(RegExp(r"\(.*?\)|\[.*?\]"), "")
-        .replaceAll(RegExp(r"\|.*"), ""); // Remove pipe and after
-
-    // 2. Remove specific keywords (case insensitive)
-    final junkPattern = RegExp(
-      r"\b(official video|official music video|full video|full song|lyrical video|with lyrics|video song|lyrics|ft\.|feat\.|hq|4k|hd)\b",
-      caseSensitive: false,
-    );
-    
-    cleaned = cleaned.replaceAll(junkPattern, "");
-
-    return cleaned.trim();
+  static List<LyricLine> parseLrc(String lrc) {
+    final stamp = RegExp(r'\[(\d+):(\d+(?:\.\d+)?)\]');
+    final lines = <LyricLine>[];
+    for (final row in lrc.split('\n')) {
+      final text = row.replaceAll(stamp, '').trim();
+      for (final m in stamp.allMatches(row)) {
+        final ms = int.parse(m[1]!) * 60000 + (double.parse(m[2]!) * 1000).round();
+        lines.add(LyricLine(Duration(milliseconds: ms), text));
+      }
+    }
+    return lines..sort((a, b) => a.at.compareTo(b.at));
   }
+
+  static String cleanTitle(String title) => title
+      .replaceAll(RegExp(r'\(.*?\)|\[.*?\]'), ' ')
+      .replaceAll(RegExp(r'\|.*'), ' ')
+      .replaceAll(
+        RegExp(r'\b(official|music|lyrical|lyrics?|full|video|audio|song|visuali[sz]er|hq|4k|hd)\b|\b(ft|feat)\..*', caseSensitive: false),
+        ' ',
+      )
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(RegExp(r'[\s\-–:]+$'), '')
+      .trim();
 }
