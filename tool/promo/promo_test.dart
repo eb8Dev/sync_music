@@ -451,6 +451,63 @@ final pictures = <String, void Function(Canvas)>{
   },
 };
 
+// ---- The first post: slides to swipe through ----
+
+final intro = <void Function(Canvas)>[
+  (c) {
+    c.drawColor(C.ink, BlendMode.src);
+    say(c, 9, 'Hi, we are\nSync Music.', 34, size: 48, wide: 106, color: C.text);
+    say(c, 9, 'We play one song on all your phones, at the same second.', 142, size: 20, body: true, color: C.gold);
+    who(c, 'Duo', 180, 412, 372, 0.3);
+  },
+  (c) {
+    c.drawColor(C.blue, BlendMode.src);
+    say(c, 9, 'You press play.\nThey hear it.', 34, size: 40, wide: 106);
+    say(c, 9, 'Next to you, or in another country.', 130, size: 20, body: true);
+    string(c, 30, 216, 300, 0.45, 0.3, C.ink);
+    for (final (i, n) in ['Tiger', 'Mango', 'Disco', 'Frog'].indexed) {
+      who(c, n, 57 + i * 82, 398, 178, 0.3 + i * 0.02);
+    }
+  },
+  (c) {
+    c.drawColor(C.lime, BlendMode.src);
+    say(c, 9, 'One link.\nEveryone is in.', 34, size: 42, wide: 106);
+    say(c, 9, 'Android, iPhone, laptop. It opens in the browser, with no sign-up.', 132, size: 20, body: true);
+    box(c, const Rect.fromLTWH(96, 222, 238, 54), C.ink, 24);
+    _text('come listen with me', T.body(18, weight: 650), 238, TextAlign.center).paint(c, const Offset(96, 237));
+    for (final (i, n) in ['Bolt', 'Boo', 'Slay'].indexed) {
+      who(c, n, 72 + i * 108, 424, 180, 0.3 + i * 0.02);
+    }
+  },
+  (c) {
+    c.drawColor(C.violet, BlendMode.src);
+    say(c, 9, 'Then it gets fun.', 34, size: 42, wide: 106);
+    for (final (i, (face, title, line)) in [
+      ('Frog', 'Pass the aux', 'Everyone gets a turn'),
+      ('Chill', 'Mystery DJ', 'Guess who queued that'),
+      ('Cherry', 'Skip votes', 'The room decides'),
+      ('Uni', 'Your night as a video', 'Ready to post'),
+    ].indexed) {
+      final y = 106 + i * 82.0;
+      box(c, Rect.fromLTWH(26, y, 308, 72), C.ink, 26);
+      who(c, face, 70, y + 61, 92, 0.3);
+      _text(title, T.body(19, weight: 750), 220, TextAlign.left).paint(c, Offset(116, y + 11));
+      _text(line, T.body(15, color: C.soft), 220, TextAlign.left).paint(c, Offset(116, y + 38));
+    }
+  },
+  (c) {
+    c.drawColor(C.gold, BlendMode.src);
+    say(c, 9, 'Who are you\nbringing?', 34, size: 46, wide: 106);
+    say(c, 9, 'Free. Link in bio.', 138, size: 21, body: true);
+    for (final (i, n) in ['Glitch', 'Blaze', 'Tiger'].indexed) {
+      who(c, n, 72 + i * 108, 316, 170, 0.3 + i * 0.02);
+    }
+    for (final (i, n) in ['Beat', 'Mango', 'Disco'].indexed) {
+      who(c, n, 72 + i * 108, 422, 192, 0.3 + i * 0.02);
+    }
+  },
+];
+
 // ---- Covers for the pages: name, width, height, and the part every screen shows ----
 
 const covers = [
@@ -587,6 +644,16 @@ void main() {
       tune.deleteSync();
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
+
+  test('intro', () async {
+    Directory('$home/pictures/0_intro').createSync(recursive: true);
+    for (final (i, draw) in intro.indexed) {
+      final image = await shoot(w, 450, 3, draw);
+      File(
+        '$home/pictures/0_intro/${i + 1}.png',
+      ).writeAsBytesSync((await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
+    }
+  });
 
   test('covers', () async {
     Directory('$home/pages').createSync(recursive: true);
