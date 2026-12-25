@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/brand.dart';
 
 /// Emoji thrown by the crowd. One ticker and one painter for all of them, so fifty at once stay
@@ -22,7 +23,7 @@ class _Emoji {
 }
 
 class _ReactionFieldState extends State<ReactionField> with SingleTickerProviderStateMixin {
-  final _random = math.Random();
+  final _random = Cast.random;
   final _live = <_Emoji>[];
   final _cache = <String, TextPainter>{};
   final _repaint = ValueNotifier(0);

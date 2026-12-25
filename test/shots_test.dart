@@ -1,6 +1,8 @@
 // Renders every screen to test/shots/ and fails if anything overflows.
 //   flutter test test/shots_test.dart --update-goldens
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/main.dart';
+import 'package:sync_music/core/playlist.dart';
+import 'package:sync_music/screens/room_panels.dart';
+import 'package:sync_music/screens/scan.dart';
 import 'package:sync_music/screens/video_stage.dart';
+import 'package:sync_music/services/youtube_service.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/player.dart';
 import 'package:sync_music/state/user.dart';
@@ -41,19 +47,53 @@ final songs = [
   track(5, 'Blinding Lights', '🐸 Ela', uid: 'e', ms: 200000),
 ];
 
+final found = [
+  Song.video(videoId: 'aaaaaaaaaaa', title: 'Kesariya', artist: 'Arijit Singh', durationMs: 268000),
+  Song.video(videoId: 'bbbbbbbbbbb', title: 'Espresso', artist: 'Sabrina Carpenter', durationMs: 175000),
+  Song.video(videoId: 'ccccccccccc', title: 'Naatu Naatu', artist: 'Rahul Sipligunj, Kaala Bhairava', durationMs: 211000),
+  Song.video(videoId: 'ddddddddddd', title: 'Blinding Lights', artist: 'The Weeknd', durationMs: 200000),
+];
+
+class FixedYouTube extends YouTubeService {
+  FixedYouTube() : super('');
+  @override
+  Future<List<Song>> search(String query) async => found;
+}
+
 class FixedPlayer extends PlayerNotifier {
   @override
   PlayerStatus build() => const PlayerStatus(duration: Duration(milliseconds: 214000), inSync: true, driftMs: 40);
 }
 
+/// Song positions come from the real clock, so a progress bar may end a pixel further along.
+class NearEnough extends LocalFileComparator {
+  NearEnough(super.testFile);
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(imageBytes, await getGoldenBytes(golden));
+    if (result.passed || result.diffPercent < 0.001) return true;
+    throw FlutterError(await generateFailureOutput(result, golden, basedir));
+  }
+}
+
 void main() {
   late FakeSocket socket;
   setUpAll(() async {
+    goldenFileComparator = NearEnough(Uri.file('${Directory.current.path}/test/shots_test.dart'));
     await loadFonts();
     Cast.read(await File('assets/characters.json').readAsString());
   });
 
-  Future<void> open(WidgetTester tester, {Size size = const Size(390, 844), bool isNew = false, bool last = false, double text = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+    bool isNew = false,
+    bool last = false,
+    bool lists = false,
+    double text = 1,
+  }) async {
+    Cast.clock = () => tester.binding.clock.now();
+    Cast.random = math.Random(7);
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     tester.platformDispatcher.textScaleFactorTestValue = text;
@@ -69,6 +109,11 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'userId': 'secret-id',
       if (!isNew) 'username': 'Meera',
+      if (lists)
+        'user_playlists': jsonEncode([
+          Playlist(id: 'p1', name: 'Terrace, 2 am', songs: found).toJson(),
+          Playlist(id: 'p2', name: 'Bus back from Goa', songs: found.take(2).toList()).toJson(),
+        ]),
       if (last) ...{'lastPartyId': 'AAAAAA', 'lastPartyName': 'Friday warm-up'},
     });
     socket = FakeSocket()
@@ -104,6 +149,7 @@ void main() {
           prefsProvider.overrideWithValue(prefs),
           socketProvider.overrideWithValue(socket),
           serverUrlProvider.overrideWithValue('https://syncmusic.example'),
+          youtubeProvider.overrideWithValue(FixedYouTube()),
           playerProvider.overrideWith(FixedPlayer.new),
           videoStageProvider.overrideWithValue(
             () => const ColoredBox(
@@ -205,7 +251,7 @@ void main() {
   testWidgets('guest with votes and chat', (t) async {
     await open(t);
     final chat = [
-      {'id': '1', 'uid': 'b', 'name': 'Ben', 'avatar': '🎸', 'text': 'who let Dev near the aux'},
+      {'id': '1', 'uid': 'b', 'name': 'Ben', 'avatar': '🐯', 'text': 'who let Dev near the aux'},
       {'id': '2', 'uid': 'd', 'name': 'Dev', 'avatar': '🥭', 'text': 'you will thank me at the drop'},
       {'id': '3', 'uid': 'd', 'name': 'Dev', 'avatar': '🥭', 'text': 'wait for it'},
       {'id': '4', 'uid': 'c', 'name': 'Chioma', 'avatar': '🪩', 'text': 'ok fine this goes hard'},
@@ -275,6 +321,89 @@ void main() {
     await open(t, size: const Size(844, 390));
     await enter(t, snapshot(members: crowd, queue: songs, playing: true, elapsed: 20000));
     await shot(t, 'landscape');
+    await close(t);
+  });
+
+  testWidgets('home menus', (t) async {
+    await open(t, lists: true);
+    Future<void> back() async {
+      await t.tap(find.bySemanticsLabel('Back').last);
+      await settle(t);
+    }
+
+    await t.tap(find.bySemanticsLabel('My playlists'));
+    await settle(t);
+    await shot(t, 'playlists');
+    await t.tap(find.bySemanticsLabel(RegExp('^Terrace')));
+    await settle(t);
+    await shot(t, 'playlist');
+    await back();
+    await back();
+    await t.tap(find.bySemanticsLabel('Settings'));
+    await settle(t);
+    await shot(t, 'settings');
+    await t.tap(find.text('Get help or send an idea'));
+    await settle(t);
+    await shot(t, 'support');
+    await close(t);
+  });
+
+  testWidgets('scan', (t) async {
+    await open(t);
+    Navigator.of(t.element(find.bySemanticsLabel('Settings'))).push(MaterialPageRoute<void>(builder: (_) => const ScanScreen()));
+    await settle(t);
+    await shot(t, 'scan');
+    await close(t);
+  });
+
+  testWidgets('party panels', (t) async {
+    await open(t, lists: true);
+    await enter(t, snapshot(members: crowd, queue: songs, theme: 0));
+    Future<void> shut() async {
+      await t.tapAt(const Offset(195, 20));
+      await settle(t);
+    }
+
+    await t.tap(find.bySemanticsLabel(RegExp('Add songs')).last);
+    await settle(t);
+    await shot(t, 'add');
+    await t.enterText(find.byType(TextField).last, 'party');
+    await settle(t);
+    await shot(t, 'search');
+    await shut();
+    final context = t.element(find.text('K7RQ2M').first);
+    showPeople(context);
+    await settle(t);
+    await shot(t, 'people');
+    await t.tap(find.byIcon(Icons.more_horiz_rounded).at(3));
+    await settle(t);
+    await shot(t, 'person');
+    await t.tap(find.text('Report'));
+    await settle(t);
+    await t.tap(find.text('Report').last);
+    await settle(t);
+    final report = socket.sent.singleWhere((s) => s.event == 'SUBMIT_TICKET').data! as Map;
+    expect(report['category'], 'Report');
+    expect(report['message'], contains('Naatu Naatu'));
+    final container = ProviderScope.containerOf(t.element(find.byType(SyncMusicApp)));
+    expect(container.read(mutedProvider), {'d'});
+    for (final uid in ['d', 'b']) {
+      socket.push('CHAT_MESSAGE', {'id': 'x$uid', 'uid': uid, 'name': uid, 'avatar': '🥭', 'text': 'hi'});
+    }
+    expect(container.read(partyProvider).chat.map((l) => l.uid), ['b']);
+    await shut();
+    await t.tap(find.text('Tap to invite'));
+    await settle(t);
+    await shot(t, 'invite');
+    await close(t);
+  });
+
+  testWidgets('kicked', (t) async {
+    await open(t);
+    await enter(t, snapshot(you: 'c', members: crowd, queue: songs));
+    socket.push('KICKED', 'The host removed you. You can come back in 5 minutes.');
+    await settle(t);
+    await shot(t, 'kicked');
     await close(t);
   });
 

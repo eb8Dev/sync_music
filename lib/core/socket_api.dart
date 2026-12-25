@@ -42,7 +42,8 @@ class IoSocketApi implements SocketApi {
   bool get isConnected => _socket.connected;
   @override
   void connect() {
-    if (!_socket.connected) _socket.connect();
+    // Connecting again while the first try is opening says hello twice, and the server hangs up.
+    if (!_socket.active) _socket.connect();
   }
 
   @override

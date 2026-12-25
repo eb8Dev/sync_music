@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/core/room.dart';
 import 'package:sync_music/core/server_clock.dart';
@@ -228,7 +229,7 @@ class PartyNotifier extends Notifier<PartyState> {
   }
 
   void _addChat(ChatLine line) {
-    if (state.room == null) return;
+    if (state.room == null || ref.read(mutedProvider).contains(line.uid)) return;
     final chat = [...state.chat, line];
     state = state.copyWith(chat: chat.length > 200 ? chat.sublist(chat.length - 200) : chat);
   }
@@ -342,6 +343,28 @@ class PartyNotifier extends Notifier<PartyState> {
   Future<void> upvote(String trackId) => _do('UPVOTE_TRACK', {'trackId': trackId});
   Future<void> playNext(String trackId) => _do('PLAY_NEXT', {'trackId': trackId});
   Future<void> kick(String socketId) => _do('KICK_USER', {'targetId': socketId});
+
+  /// Lands with the support tickets, with what they last said here.
+  Future<void> report(String uid, String name) async {
+    final said = [
+      for (final l in state.chat)
+        if (l.uid == uid) l.text,
+    ];
+    final songs = [
+      for (final t in state.room?.queue ?? const <Track>[])
+        if (t.addedByUid == uid) t.title,
+    ];
+    final user = ref.read(userProvider);
+    List<String> last(List<String> all) => all.length > 10 ? all.sublist(all.length - 10) : all;
+    await _socket.send('SUBMIT_TICKET', {
+      'userId': user.id,
+      'username': user.name,
+      'category': 'Report',
+      'subject': 'Report: $name'.characters.take(80).toString(),
+      'message': 'Party ${state.room?.id}, person $uid ($name)\nSaid:\n${last(said).join('\n')}\nAdded:\n${last(songs).join('\n')}',
+    });
+  }
+
   Future<void> setTheme(int index) => _do('CHANGE_THEME', {'themeIndex': index});
   Future<void> setSetting(String key, bool value) => _do('UPDATE_SETTINGS', {
     'settings': {key: value},

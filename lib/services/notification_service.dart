@@ -14,7 +14,8 @@ class NotificationService {
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  // Read late: without Firebase set up, touching it throws.
+  FirebaseMessaging get _firebaseMessaging => FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications = FlutterLocalNotificationsPlugin();
 
   bool _isInitialized = false;
@@ -45,12 +46,15 @@ class NotificationService {
       // Navigate to specific screen if needed
     });
 
-    // 6. Subscribe to "campaigns" topic for general announcements
+    _isInitialized = true;
+    await _subscribe();
+  }
+
+  /// An iPhone has no push address until Apple hands one out, which can be after the prompt.
+  Future<void> _subscribe() async {
+    if (Platform.isIOS && await _firebaseMessaging.getAPNSToken() == null) return;
     await _firebaseMessaging.subscribeToTopic('all_users');
     await _firebaseMessaging.subscribeToTopic('campaigns');
-
-    debugPrint("NotificationService initialized and subscribed to topics.");
-    _isInitialized = true;
   }
 
   /// Shows the system prompt. Call it once someone has been in a party, not at first launch.
@@ -64,6 +68,7 @@ class NotificationService {
     } else {
       debugPrint('User declined or has not accepted permission');
     }
+    if (Platform.isIOS) await _subscribe();
   }
 
   Future<void> _setupLocalNotifications() async {

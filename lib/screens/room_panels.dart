@@ -9,6 +9,7 @@ import 'package:sync_music/core/room.dart';
 import 'package:sync_music/screens/room.dart';
 import 'package:sync_music/screens/room_tabs.dart';
 import 'package:sync_music/state/party.dart';
+import 'package:sync_music/state/user.dart';
 
 /// Panels stay open while the party changes, so each one watches the room itself.
 class _WithRoom extends ConsumerWidget {
@@ -115,21 +116,13 @@ void showPeople(BuildContext context) => showPanel<void>(
                     ],
                   ),
                 ),
-                if (room.isHost && !m.isHost)
+                if (m.uid != room.you)
                   RoundButton(
-                    Icons.person_remove_rounded,
-                    label: 'Remove ${m.name}',
+                    Icons.more_horiz_rounded,
+                    label: 'More about ${m.name}',
                     color: Colors.transparent,
                     iconColor: C.soft,
-                    onTap: () async {
-                      final yes = await confirm(
-                        context,
-                        title: 'Remove ${m.name}?',
-                        body: "They can't come back for 5 minutes. Three times and they're out for good.",
-                        yes: 'Remove',
-                      );
-                      if (yes && context.mounted) await act(context, () => ref.read(partyProvider.notifier).kick(m.socketId));
-                    },
+                    onTap: () => showPerson(context, uid: m.uid, name: m.name, avatar: m.avatar),
                   ),
               ],
             ),
@@ -137,6 +130,70 @@ void showPeople(BuildContext context) => showPanel<void>(
       ],
     ),
   ),
+);
+
+/// Mute, report or remove someone.
+void showPerson(BuildContext context, {required String uid, required String name, required String avatar}) => showPanel<void>(
+  context,
+  builder: (panel) => _WithRoom((_, ref, room) {
+    final here = room.members.where((m) => m.uid == uid).firstOrNull;
+    final muted = ref.watch(mutedProvider).contains(uid);
+    Widget item(IconData icon, String text, String hint, VoidCallback onTap) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+      leading: Icon(icon, color: C.text),
+      title: Text(text, style: T.body(17, weight: 650)),
+      subtitle: Text(hint, style: T.body(14, color: C.soft)),
+      onTap: onTap,
+    );
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 32),
+          Center(
+            child: Avatar(avatar, size: 92, color: C.plumUp, mood: muted ? Mood.asleep : Mood.idle),
+          ),
+          const SizedBox(height: 10),
+          Text(name, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.display(26)),
+          const SizedBox(height: 14),
+          item(
+            muted ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            muted ? 'Unmute' : 'Mute',
+            muted ? 'Show their messages again.' : "Hide their messages from you. They won't know.",
+            () => ref.read(mutedProvider.notifier).toggle(uid),
+          ),
+          item(Icons.flag_outlined, 'Report', 'Tell us, and mute them here.', () async {
+            final yes = await confirm(
+              panel,
+              title: 'Report $name?',
+              body: 'We get their name and their last messages in this party, and look at every report.',
+              yes: 'Report',
+            );
+            if (!yes || !panel.mounted) return;
+            final sent = await act(panel, () => ref.read(partyProvider.notifier).report(uid, name));
+            if (!sent || !panel.mounted) return;
+            if (!ref.read(mutedProvider).contains(uid)) ref.read(mutedProvider.notifier).toggle(uid);
+            Navigator.pop(panel);
+            if (context.mounted) toast(context, 'Reported. Thanks for looking out.');
+          }),
+          if (room.isHost && here != null && !here.isHost)
+            item(Icons.person_remove_rounded, 'Remove', 'Out of this party for 5 minutes.', () async {
+              final yes = await confirm(
+                panel,
+                title: 'Remove $name?',
+                body: "They can't come back for 5 minutes. Three times and they're out for good.",
+                yes: 'Remove',
+              );
+              if (!yes || !panel.mounted) return;
+              final gone = await act(panel, () => ref.read(partyProvider.notifier).kick(here.socketId));
+              if (gone && panel.mounted) Navigator.pop(panel);
+            }),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }),
 );
 
 void showRoomSettings(BuildContext context) => showPanel<void>(

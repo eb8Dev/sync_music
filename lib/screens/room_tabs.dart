@@ -8,8 +8,10 @@ import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/playlist.dart';
 import 'package:sync_music/core/room.dart';
 import 'package:sync_music/screens/add_song.dart';
+import 'package:sync_music/screens/room_panels.dart';
 import 'package:sync_music/services/lyrics_service.dart';
 import 'package:sync_music/state/party.dart';
+import 'package:sync_music/state/user.dart';
 
 // ---- Up next ----
 
@@ -342,7 +344,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
 
   @override
   Widget build(BuildContext context) {
-    final chat = ref.watch(partyProvider.select((s) => s.chat));
+    final muted = ref.watch(mutedProvider);
+    final chat = ref.watch(partyProvider.select((s) => s.chat)).where((l) => !muted.contains(l.uid)).toList();
     final you = ref.watch(partyProvider.select((s) => s.room?.you));
     return Column(
       children: [
@@ -401,13 +404,13 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   }
 }
 
-class _Line extends StatelessWidget {
+class _Line extends ConsumerWidget {
   const _Line({super.key, required this.line, required this.mine, required this.follows});
   final ChatLine line;
   final bool mine, follows;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (line.isSystem) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -436,17 +439,20 @@ class _Line extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 14, bottom: 3),
                       child: Text(line.name!, style: T.body(13, weight: 650, color: C.soft)),
                     ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: mine ? C.blue : C.plumUp,
-                      borderRadius: BorderRadius.circular(
-                        20,
-                      ).copyWith(bottomRight: mine ? const Radius.circular(6) : null, bottomLeft: mine ? null : const Radius.circular(6)),
-                    ),
-                    child: Text(
-                      line.text,
-                      style: T.body(16, weight: mine ? 600 : 500, color: mine ? C.ink : C.text),
+                  GestureDetector(
+                    onLongPress: mine ? null : () => showPerson(context, uid: line.uid!, name: line.name!, avatar: line.avatar!),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: mine ? C.blue : C.plumUp,
+                        borderRadius: BorderRadius.circular(
+                          20,
+                        ).copyWith(bottomRight: mine ? const Radius.circular(6) : null, bottomLeft: mine ? null : const Radius.circular(6)),
+                      ),
+                      child: Text(
+                        line.text,
+                        style: T.body(16, weight: mine ? 600 : 500, color: mine ? C.ink : C.text),
+                      ),
                     ),
                   ),
                 ],

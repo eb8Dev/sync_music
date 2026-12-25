@@ -9,6 +9,10 @@ import 'package:sync_music/brand/brand.dart';
 /// Our characters, drawn and animated from assets/characters.json. That file is made by
 /// characters/build.py, and the web site plays the same one.
 abstract final class Cast {
+  /// Replaced in tests, so a picture of a dancing crowd comes out the same twice.
+  static DateTime Function() clock = DateTime.now;
+  static math.Random random = math.Random();
+
   static final Map<String, _Art> _art = {};
 
   /// Name by emoji. People are sent as an emoji, which older versions of the app still show as is.
@@ -63,12 +67,12 @@ class _CharacterState extends State<Character> with SingleTickerProviderStateMix
   static const _blend = 0.35;
   late final Ticker _ticker;
   final _frame = ValueNotifier(0);
-  final _offset = math.Random().nextDouble() * 5;
+  final _offset = Cast.random.nextDouble() * 5;
   _Art? _art;
   List<double> _pose = const [], _from = const [];
   double _moodAt = -10, _hypeAt = -10;
 
-  double get _now => DateTime.now().microsecondsSinceEpoch / 1e6;
+  double get _now => Cast.clock().microsecondsSinceEpoch / 1e6;
 
   @override
   void initState() {

@@ -13,7 +13,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>sync_music</string>
+		<string>Sync Music</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -54,6 +54,14 @@
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
+		<key>NSCameraUsageDescription</key>
+		<string>Scan a party's QR code to join it.</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>Save your party recap as a picture.</string>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
+		<key>FlutterDeepLinkingEnabled</key>
+		<false/>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>

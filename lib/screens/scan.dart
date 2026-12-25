@@ -40,7 +40,7 @@ class _ScanScreenState extends State<ScanScreen> {
       children: [
         MobileScanner(
           onDetect: _onDetect,
-          errorBuilder: (_, _, _) => Center(
+          errorBuilder: (_, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(40),
               child: Text(

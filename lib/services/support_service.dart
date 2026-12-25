@@ -5,7 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 class SupportService {
   static const _listing = 'https://play.google.com/store/apps/details?id=com.eb.sync_music';
 
-  /// Google decides whether the prompt actually shows.
+  /// The number in the App Store link. Empty until the iPhone app has a page there.
+  static const _appStoreId = '';
+  static bool get hasListing => defaultTargetPlatform != TargetPlatform.iOS || _appStoreId.isNotEmpty;
+
+  /// The store decides whether the prompt actually shows.
   Future<void> requestReview() async {
     try {
       final review = InAppReview.instance;
@@ -16,6 +20,7 @@ class SupportService {
   }
 
   Future<void> openStoreListing() async {
-    await launchUrl(Uri.parse(_listing), mode: LaunchMode.externalApplication).catchError((_) => false);
+    final page = defaultTargetPlatform == TargetPlatform.iOS ? 'https://apps.apple.com/app/id$_appStoreId?action=write-review' : _listing;
+    await launchUrl(Uri.parse(page), mode: LaunchMode.externalApplication).catchError((_) => false);
   }
 }

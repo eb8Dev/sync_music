@@ -56,7 +56,7 @@ class SettingsScreen extends ConsumerWidget {
           'Get help or send an idea',
           () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SupportScreen())),
         ),
-        row(Icons.star_outline_rounded, 'Rate us', SupportService().openStoreListing),
+        if (SupportService.hasListing) row(Icons.star_outline_rounded, 'Rate us', SupportService().openStoreListing),
         const SizedBox(height: 18),
         row(Icons.description_outlined, 'Terms', () => _open(context, 'https://sites.google.com/view/termsofservice-syncmusic/home')),
         row(Icons.lock_outline_rounded, 'Privacy', () => _open(context, 'https://sites.google.com/view/privacypolicy-syncmusic/home')),

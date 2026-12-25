@@ -48,3 +48,5 @@ app.*.map.json
 
 AGENT_CONTEXT.md
 oldindex.js
+/android/build/
+/test/failures/

@@ -37,7 +37,7 @@ dependencies:
   socket_io_client: ^3.1.4
   flutter_inappwebview: ^6.1.5
   qr_flutter: ^4.1.0
-  mobile_scanner: ^3.2.0
+  mobile_scanner: ^7.5.1
   youtube_explode_dart: ^3.0.5
   shared_preferences: ^2.2.0
   in_app_update: ^4.2.2

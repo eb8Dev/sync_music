@@ -32,7 +32,7 @@ Future<void> main() async {
       };
     }
     await RemoteConfigService().initialize();
-    unawaited(NotificationService().initialize());
+    unawaited(NotificationService().initialize().catchError((Object e) => debugPrint('Notifications are off: $e')));
   } catch (e) {
     debugPrint('Firebase is off: $e'); // the party still works without it
   }

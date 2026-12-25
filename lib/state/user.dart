@@ -33,4 +33,19 @@ class UserNotifier extends Notifier<User> {
   }
 }
 
+/// People this phone doesn't want to hear from. Only their messages here are hidden; they aren't told.
+class MutedNotifier extends Notifier<Set<String>> {
+  static const _key = 'muted';
+
+  @override
+  Set<String> build() => {...?ref.read(prefsProvider).getStringList(_key)};
+
+  void toggle(String uid) {
+    state = state.contains(uid) ? ({...state}..remove(uid)) : {...state, uid};
+    ref.read(prefsProvider).setStringList(_key, state.toList());
+  }
+}
+
+final mutedProvider = NotifierProvider<MutedNotifier, Set<String>>(MutedNotifier.new);
+
 final userProvider = NotifierProvider<UserNotifier, User>(UserNotifier.new);
