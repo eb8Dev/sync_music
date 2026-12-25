@@ -2,7 +2,7 @@
 
 // Draws the Play listing from the real screens, with our own cover art and made-up songs.
 //   tool/store/make.sh
-// writes android/fastlane/metadata/android/en-US/images. Look at them before uploading.
+// writes android/fastlane/metadata/android/en-GB/images. Look at them before uploading.
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -23,7 +23,7 @@ import 'package:sync_music/state/player.dart';
 import 'package:sync_music/state/user.dart';
 import '../../test/fake_socket.dart';
 
-const out = 'android/fastlane/metadata/android/en-US/images';
+const out = 'android/fastlane/metadata/android/en-GB/images';
 
 final crowd = [
   member('me', 'Meera', '🎧', host: true),

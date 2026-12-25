@@ -23,7 +23,7 @@ PKG="com.eb.sync_music"
 JSON_KEY="${PLAY_JSON_KEY:-$HOME/.sync-music-secrets/play-service-account.json}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 AAB="build/app/outputs/bundle/release/app-release.aab"
-CHANGELOG_DIR="android/fastlane/metadata/android/en-US/changelogs"
+CHANGELOG_DIR="android/fastlane/metadata/android/en-GB/changelogs"
 cd "$PROJECT_DIR"
 
 # ---------------------------------------------------------------------------
