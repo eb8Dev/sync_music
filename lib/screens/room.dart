@@ -612,7 +612,7 @@ class _StartsInState extends ConsumerState<_StartsIn> {
             if (!last) ...[
               const SizedBox(height: 6),
               Text(
-                startsYear(at) ? 'to ${at.year}' : 'until ${TimeOfDay.fromDateTime(at).format(context)}',
+                startsYear(at) ? 'to ${at.year}' : 'until ${timeOf(at).format(context)}',
                 textScaler: TextScaler.noScaling,
                 style: T.body(15, weight: 700, color: C.ink),
               ),

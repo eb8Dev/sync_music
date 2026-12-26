@@ -350,6 +350,13 @@ class PartyNotifier extends Notifier<PartyState> {
 
   Future<void> saveCrew(String name) => _do('SAVE_CREW', {'name': name});
   Future<void> joinCrew() => _do('JOIN_CREW');
+
+  /// Sends one person from your crews a notification to come in.
+  Future<void> invite(String uid) async {
+    await _do('INVITE', {'uid': uid});
+    _analytics.log('crewmate_called');
+  }
+
   Future<void> endParty() => _do('END_PARTY');
   Future<void> startWithCountdown() => _do('COUNTDOWN');
 

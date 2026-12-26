@@ -38,7 +38,7 @@ class NotificationService {
   static const _crew = AndroidNotificationChannel(
     'crew',
     'Your crews',
-    description: 'When someone in your crew starts a party.',
+    description: 'When someone in your crew starts a party or calls you in.',
     importance: Importance.high,
   );
   static const _news = AndroidNotificationChannel('high_importance_channel', 'News', description: 'Updates about Sync Music.');

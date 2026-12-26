@@ -143,6 +143,7 @@ void main() {
     Cast.clock = () => tester.binding.clock.now();
     Cast.random = math.Random(7);
     today = () => date ?? DateTime(2026, 11, 3);
+    timeOf = (_) => const TimeOfDay(hour: 4, minute: 8);
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     tester.platformDispatcher.textScaleFactorTestValue = text;
@@ -366,6 +367,31 @@ void main() {
     await close(t);
   });
 
+  testWidgets('call one person in', (t) async {
+    await open(t);
+    socket.push('connect');
+    await settle(t);
+    while (find.text('Later').evaluate().isNotEmpty) {
+      await t.tap(find.text('Later').last);
+      await settle(t);
+    }
+    await enter(t, snapshot(members: [member('me', 'Meera', '🎧', host: true), member('b', 'Ben', '🐯')]));
+    await t.tap(find.text('Tap to invite'));
+    await settle(t);
+    expect(find.text('Ben'), findsNothing); // already here
+    await t.tap(find.text('Dev'));
+    await settle(t);
+    expect((socket.sent.singleWhere((s) => s.event == 'INVITE').data! as Map)['uid'], 'd');
+    expect(find.text('Called Dev in.'), findsOneWidget);
+    await shot(t, 'call_in');
+    final hello = socket.answer!;
+    socket.answer = (e, d) => e == 'INVITE' ? {'ok': false, 'code': 'UNREACHABLE', 'message': 'Their notifications are off.'} : hello(e, d);
+    await t.tap(find.text('Ela'));
+    await settle(t);
+    expect(find.text('Their notifications are off.'), findsOneWidget);
+    await close(t);
+  });
+
   testWidgets('small window shows only the video', (t) async {
     await open(t);
     await enter(t, snapshot(members: crowd, queue: songs, playing: true, elapsed: 20000));
@@ -563,6 +589,10 @@ void main() {
     await shut();
     await t.tap(find.text('Tap to invite'));
     await settle(t);
+    while (find.text('Later').evaluate().isNotEmpty) {
+      await t.tap(find.text('Later').last);
+      await settle(t);
+    }
     await shot(t, 'invite');
     await close(t);
   });

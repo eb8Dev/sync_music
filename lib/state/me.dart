@@ -10,7 +10,7 @@ import 'package:sync_music/state/user.dart';
 
 class Crew {
   final String id, name;
-  final List<({String name, String avatar})> members;
+  final List<({String uid, String name, String avatar})> members;
 
   /// The code of the party they're in right now.
   final String? live;
@@ -18,7 +18,7 @@ class Crew {
   factory Crew.from(Map<String, dynamic> m) => Crew(
     id: '${m['id']}',
     name: '${m['name']}',
-    members: mapList(m['members'], (p) => (name: '${p['name']}', avatar: '${p['avatar']}')),
+    members: mapList(m['members'], (p) => (uid: '${p['uid']}', name: '${p['name']}', avatar: '${p['avatar']}')),
     live: m['live'] as String?,
   );
 }

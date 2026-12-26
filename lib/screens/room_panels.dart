@@ -10,6 +10,7 @@ import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/room.dart';
 import 'package:sync_music/screens/room_tabs.dart';
+import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
 
@@ -35,6 +36,7 @@ void showQueue(BuildContext context) => showPanel<void>(
 void showInvite(BuildContext context, WidgetRef ref) {
   final link = '${ref.read(siteUrlProvider)}/j/';
   final me = ref.read(partyProvider).room?.you ?? '';
+  ref.read(meProvider.notifier).refresh(); // someone may have joined a crew since
   showPanel<void>(
     context,
     title: 'Bring people in',
@@ -44,6 +46,7 @@ void showInvite(BuildContext context, WidgetRef ref) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            CrewCalls(room: room),
             Text('Any phone camera can scan this.', style: T.body(16, color: C.soft)),
             const SizedBox(height: 18),
             Center(

@@ -1,5 +1,10 @@
+import 'package:flutter/material.dart' show TimeOfDay;
+
 /// Today, as the seasonal things see it. Tests set their own.
 DateTime Function() today = DateTime.now;
+
+/// What a clock on the wall shows. Tests set their own, so their pictures don't change during the day.
+TimeOfDay Function(DateTime) timeOf = TimeOfDay.fromDateTime;
 
 /// The moment the next year begins on this phone's clock, during the last days of the old one.
 DateTime? newYearAhead(DateTime now) {

@@ -4,6 +4,7 @@ import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
 import 'package:sync_music/core/room.dart';
+import 'package:sync_music/core/socket_api.dart';
 import 'package:sync_music/screens/add_song.dart' show askForName;
 import 'package:sync_music/state/me.dart';
 import 'package:sync_music/state/party.dart';
@@ -174,6 +175,97 @@ class CrewCard extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// People from your crews who aren't here. Tap one to call them in.
+class CrewCalls extends ConsumerStatefulWidget {
+  const CrewCalls({super.key, required this.room});
+  final Room room;
+
+  @override
+  ConsumerState<CrewCalls> createState() => _CrewCallsState();
+}
+
+class _CrewCallsState extends ConsumerState<CrewCalls> {
+  final _busy = <String>{}, _called = <String>{};
+  String? _said;
+
+  Future<void> _call(String uid, String name) async {
+    if (_busy.contains(uid) || _called.contains(uid)) return;
+    setState(() => _busy.add(uid));
+    String said;
+    try {
+      await ref.read(partyProvider.notifier).invite(uid);
+      _called.add(uid);
+      said = 'Called $name in.';
+    } on CommandException catch (e) {
+      said = e.message;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy.remove(uid);
+      _said = said;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final here = {widget.room.you, for (final m in widget.room.members) if (!m.away) m.uid};
+    final out = {
+      for (final crew in ref.watch(meProvider.select((m) => m.crews)))
+        for (final m in crew.members)
+          if (!here.contains(m.uid)) m.uid: m,
+    }.values;
+    if (out.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(_said ?? 'Tap someone from your crews to call them in.', style: T.body(16, color: C.soft)),
+        ),
+        const SizedBox(height: 14),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final m in out)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Press(
+                    label: _called.contains(m.uid) ? '${m.name}, called' : 'Call ${m.name} in',
+                    onTap: () => _call(m.uid, m.name),
+                    child: SizedBox(
+                      width: 76,
+                      child: Column(
+                        children: [
+                          Avatar(
+                            m.avatar,
+                            size: 64,
+                            color: _called.contains(m.uid) ? C.lime : C.plumUp,
+                            mood: _called.contains(m.uid) ? Mood.dancing : Mood.asleep,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _called.contains(m.uid) ? 'Called' : m.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: T.body(14, weight: 700, color: _called.contains(m.uid) ? C.lime : C.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 26),
+      ],
     );
   }
 }
