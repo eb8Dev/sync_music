@@ -16,6 +16,10 @@ writes three files. Edit `build.py`, never these:
 | Axo, Comet, Luna, Uni | the same. They're earned: `EARNED` says how |
 | Duo | waiting, dancing, synced, asleep |
 
+Every character has its own dance (`DANCES`), and most have their own jump (`JUMPS`). They all keep to the same beat.
+
+`STICKERS` are the reactions. They are sent as the plain emoji, which older versions show as is.
+
 The app doesn't use Rive's runtime: free Rive exports start with a splash screen, on every avatar.
 
 People are sent between phones as an emoji, so older versions of the app keep working. Any other

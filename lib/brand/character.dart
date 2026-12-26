@@ -18,6 +18,9 @@ abstract final class Cast {
   /// Name by emoji. People are sent as an emoji, which older versions of the app still show as is.
   static final Map<String, String> _names = {};
 
+  /// Our own drawing for an emoji people throw as a reaction, by emoji.
+  static final Map<String, String> stickers = {};
+
   static List<String> get faces => _names.keys.toList();
 
   /// Faces you have to earn, by bringing friends, partying weeks in a row, or being there as a year began.
@@ -31,6 +34,7 @@ abstract final class Cast {
     (data['earned'] as Map).forEach((name, e) {
       earned['${(data['emoji'] as Map)[name]}'] = (by: '${(e as List)[0]}', count: e[1] as int);
     });
+    (data['stickers'] as Map).forEach((emoji, name) => stickers['$emoji'] = '$name');
     (data['art'] as Map).forEach((name, art) => _art['$name'] = _Art(art as Map<String, dynamic>));
   }
 
@@ -62,6 +66,62 @@ abstract final class Cast {
 enum Mood { idle, dancing, asleep, waiting, synced }
 
 const _clips = {Mood.idle: 'Idle', Mood.dancing: 'Dancing', Mood.asleep: 'Asleep', Mood.waiting: 'Waiting', Mood.synced: 'Synced'};
+
+/// One of our animated stickers. Falls back to the phone's own emoji for anything we haven't drawn.
+class Sticker extends StatefulWidget {
+  const Sticker(this.emoji, {super.key, required this.size});
+  final String emoji;
+  final double size;
+
+  @override
+  State<Sticker> createState() => _StickerState();
+}
+
+class _StickerState extends State<Sticker> with SingleTickerProviderStateMixin {
+  late final _ticker = createTicker((_) => _frame.value++);
+  final _frame = ValueNotifier(0);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final moves = !Motion.reduced(context) && Cast.stickers.containsKey(widget.emoji);
+    if (moves != _ticker.isActive) moves ? _ticker.start() : _ticker.stop();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _frame.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = Cast.stickers[widget.emoji];
+    if (name == null) return Text(widget.emoji, textScaler: TextScaler.noScaling, style: T.emoji(widget.size * 0.75));
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: CustomPaint(
+          size: Size.square(widget.size),
+          painter: _StickerPainter(name, _frame, still: Motion.reduced(context)),
+        ),
+      ),
+    );
+  }
+}
+
+class _StickerPainter extends CustomPainter {
+  _StickerPainter(this.name, Listenable frame, {required this.still}) : super(repaint: frame);
+  final String name;
+  final bool still;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      Cast.draw(canvas, name, width: size.width, clip: 'Loop', at: still ? 0.4 : Cast.clock().microsecondsSinceEpoch / 1e6);
+
+  @override
+  bool shouldRepaint(_StickerPainter old) => old.name != name || old.still != still;
+}
 
 /// Plays one character. Dancing follows the clock, not the moment it appeared, so a whole crowd
 /// moves on the same beat, on every phone.

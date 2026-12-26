@@ -301,6 +301,7 @@ void showRoomSettings(BuildContext context) => showPanel<void>(
         rule('Skip votes', 'Half the room can skip a song. Needs 3 people.', 'voteSkip', s.voteSkip),
         rule('Everyone can add songs', 'Turn off to pick them all yourself.', 'guestQueueing', s.guestQueueing),
         rule('Everyone gets the controls', 'Play, pause and skip for the whole party.', 'guestControls', s.guestControls),
+        rule('DJ lights', 'Beams and colours that move with the beat, on every screen.', 'lights', s.lights),
         if (room.isHost) ...[
           const SizedBox(height: 14),
           Padding(

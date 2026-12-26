@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
+import 'package:sync_music/brand/lights.dart';
 import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/brand/reactions.dart';
 import 'package:sync_music/brand/string_bar.dart';
@@ -98,13 +99,21 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         color: paint,
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: SafeArea(
-            bottom: false,
-            child: room.inLobby
-                ? _lobby(room, paint)
-                : wide
-                ? _wide(room, size)
-                : _tall(room, size),
+          body: Stack(
+            children: [
+              if (room.settings.lights && !room.inLobby)
+                Positioned.fill(
+                  child: DjLights(theme: room.themeIndex, playing: room.playback.isPlaying),
+                ),
+              SafeArea(
+                bottom: false,
+                child: room.inLobby
+                    ? _lobby(room, paint)
+                    : wide
+                    ? _wide(room, size)
+                    : _tall(room, size),
+              ),
+            ],
           ),
         ),
       ),
@@ -130,7 +139,13 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       Positioned.fill(
         child: ColoredBox(
           color: paint,
-          child: Lobby(room: room),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (room.settings.lights) DjLights(theme: room.themeIndex, playing: true),
+              Lobby(room: room),
+            ],
+          ),
         ),
       ),
     ],
@@ -313,6 +328,7 @@ class RoomBar extends ConsumerWidget {
         const SizedBox(width: 8),
         Press(
           label: '${room.members.length} people here. See who',
+          tip: "See who's here",
           onTap: () => showPeople(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -320,7 +336,7 @@ class RoomBar extends ConsumerWidget {
               [for (final m in room.members.take(compact || MediaQuery.sizeOf(context).width < 360 ? 1 : 3)) m.avatar],
               total: room.members.length,
               size: 30,
-              edge: C.paints[room.themeIndex],
+              edge: room.settings.lights ? C.ink : C.paints[room.themeIndex],
               fill: C.ink,
               mood: room.playback.isPlaying ? Mood.dancing : Mood.idle,
             ),
@@ -511,7 +527,7 @@ class _LobbyLoop extends ConsumerWidget {
                     m.avatar,
                     size: face,
                     color: m.uid == room.you ? (room.themeIndex == 0 ? C.gold : C.blue) : C.plum,
-                    ring: C.paints[room.themeIndex],
+                    ring: room.settings.lights ? C.ink : C.paints[room.themeIndex],
                     mood: countdownEndsAt != null ? Mood.dancing : Mood.idle,
                   ),
                 ),
@@ -866,6 +882,7 @@ class _Controls extends ConsumerWidget {
           Expanded(
             child: Press(
               label: playing ? 'Pause for everyone' : 'Play for everyone',
+              tip: playing ? 'Pause for everyone' : 'Play for everyone',
               onTap: () => act(context, party.togglePlay),
               child: Container(
                 height: 56,
@@ -1084,26 +1101,23 @@ class _Tab extends StatelessWidget {
 
 class ReactionBar extends ConsumerWidget {
   const ReactionBar({super.key});
-  static const emojis = ['🔥', '❤️', '😭', '💀', '🕺', '🗣️'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Container(
-    padding: EdgeInsets.fromLTRB(12, 6, 12, 8 + MediaQuery.paddingOf(context).bottom),
     color: C.plum,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    padding: EdgeInsets.only(bottom: 6 + MediaQuery.paddingOf(context).bottom),
+    height: 62 + MediaQuery.paddingOf(context).bottom,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
       children: [
-        for (final e in emojis)
+        for (final MapEntry(key: emoji, value: name) in Cast.stickers.entries)
           Press(
-            label: 'React $e',
+            label: 'React: $name',
+            tip: name,
             depth: 0.25,
-            onTap: () => ref.read(partyProvider.notifier).react(e),
-            child: SizedBox.square(
-              dimension: 48,
-              child: Center(
-                child: Text(e, textScaler: TextScaler.noScaling, style: T.emoji(27)),
-              ),
-            ),
+            onTap: () => ref.read(partyProvider.notifier).react(emoji),
+            child: SizedBox.square(dimension: 52, child: Center(child: Sticker(emoji, size: 42))),
           ),
       ],
     ),

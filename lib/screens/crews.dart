@@ -212,7 +212,11 @@ class _CrewCallsState extends ConsumerState<CrewCalls> {
 
   @override
   Widget build(BuildContext context) {
-    final here = {widget.room.you, for (final m in widget.room.members) if (!m.away) m.uid};
+    final here = {
+      widget.room.you,
+      for (final m in widget.room.members)
+        if (!m.away) m.uid,
+    };
     final out = {
       for (final crew in ref.watch(meProvider.select((m) => m.crews)))
         for (final m in crew.members)

@@ -82,13 +82,14 @@ class Playback {
 }
 
 class PartySettings {
-  final bool guestControls, guestQueueing, voteSkip, fairQueue, mystery;
+  final bool guestControls, guestQueueing, voteSkip, fairQueue, mystery, lights;
   const PartySettings({
     this.guestControls = false,
     this.guestQueueing = true,
     this.voteSkip = true,
     this.fairQueue = false,
     this.mystery = false,
+    this.lights = false,
   });
   factory PartySettings.from(Map<String, dynamic> m) => PartySettings(
     guestControls: m['guestControls'] == true,
@@ -96,6 +97,7 @@ class PartySettings {
     voteSkip: m['voteSkip'] != false,
     fairQueue: m['fairQueue'] == true,
     mystery: m['mystery'] == true,
+    lights: m['lights'] == true,
   );
 }
 

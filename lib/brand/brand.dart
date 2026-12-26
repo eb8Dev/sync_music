@@ -100,6 +100,16 @@ ThemeData brandTheme() {
       elevation: 0,
       insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
     ),
+    tooltipTheme: TooltipThemeData(
+      decoration: const ShapeDecoration(
+        color: C.ink,
+        shape: StadiumBorder(side: BorderSide(color: C.line)),
+      ),
+      textStyle: T.body(14, weight: 650),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      margin: const EdgeInsets.all(8),
+      waitDuration: const Duration(milliseconds: 350),
+    ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.ink : C.soft),
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.lime : C.plumUp),

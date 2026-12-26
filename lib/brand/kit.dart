@@ -9,12 +9,24 @@ import 'package:sync_music/core/socket_api.dart';
 
 /// Anything tappable. Sinks under the finger and springs back.
 class Press extends StatefulWidget {
-  const Press({super.key, required this.child, required this.onTap, this.onLongPress, this.label, this.selected, this.depth = 0.05});
+  const Press({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.onLongPress,
+    this.label,
+    this.tip,
+    this.selected,
+    this.depth = 0.05,
+  });
   final Widget child;
   final VoidCallback? onTap, onLongPress;
 
   /// Spoken by screen readers. Leave out when the child's own text says it all.
   final String? label;
+
+  /// Says what the button does, after a long press or under a mouse.
+  final String? tip;
   final bool? selected;
   final double depth;
 
@@ -45,7 +57,7 @@ class _PressState extends State<Press> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final on = widget.onTap != null;
-    return Semantics(
+    final button = Semantics(
       button: true,
       enabled: on,
       selected: widget.selected,
@@ -79,6 +91,7 @@ class _PressState extends State<Press> with SingleTickerProviderStateMixin {
         ),
       ),
     );
+    return widget.tip == null ? button : Tooltip(message: widget.tip, excludeFromSemantics: true, child: button);
   }
 }
 

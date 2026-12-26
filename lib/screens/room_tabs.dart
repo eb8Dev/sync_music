@@ -171,6 +171,7 @@ class TrackRow extends ConsumerWidget {
           if (canReorder)
             Press(
               label: 'Bump up ${track.title}. ${track.voters.length} votes',
+              tip: 'Vote it up the queue',
               selected: voted,
               depth: 0.12,
               onTap: () => act(context, () => ref.read(partyProvider.notifier).upvote(track.id)),

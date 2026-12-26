@@ -281,6 +281,75 @@ CAST=[ # emoji, name, front acc (pivot, shapes), face dict, body shapes, back ac
 ]
 # What it takes: friends you brought, weeks in a row with a party, or a song together as that year began.
 EARNED={'Axo':('friends',1),'Comet':('weeks',2),'Luna':('weeks',4),'Uni':('friends',5),'Spark':('newYear',2027)}
+# ── Dances. Each is a pose for every moment b (in beats, 120 bpm) of a four-beat loop, so nobody moves
+# quite like anybody else but everyone lands on the same beat. x, y (up is minus), r, sx, sy move the
+# body, fx, fy the face, m opens the mouth and a swings hats, leaves and tails.
+S_=math.sin; PI=math.pi
+frac=lambda b:b%1
+arc=lambda u:4*u*(1-u)                                     # up and down again
+def land(u): return max(0,1-u/.28)+max(0,1-(1-u)/.14)*.7   # squashed just after and before touching down
+full=lambda c:math.copysign(max(abs(c),.3),c)            # turning sideways, but never paper-thin
+def ease(u): u=max(0,min(1,u)); return u*u*(3-2*u)
+def snap(b,poses,quick=.22):                               # hit a pose, hold it
+    n=len(poses); u=b%n; i=int(u); a,z=poses[i-1],poses[i]; return a+(z-a)*ease((u-i)/quick)
+def bounce(b,h,q=1): u=frac(b); return dict(y=-h*arc(u),sy=1-.13*q*land(u),sx=1+.08*q*land(u))
+def d_beat(b):   # deep DJ nod, two to each side
+    n=arc(frac(b))**.7; return dict(y=9-9*n,sy=.9+.1*n,sx=1.06-.06*n,r=snap(b/2,[-.13,.13],.3),fy=7-9*n,fx=snap(b/2,[-6,6],.3),m=1-n*.6)
+def d_frog(b):   # crouch for a beat, then leap
+    u=(b%2)/2; j=max(0,(u-.3)/.7); c=ease(u/.3)*(1-ease((u-.3)/.08)); s=-1 if int(b/2)%2 else 1
+    return dict(y=-40*arc(j),sy=1-.2*c-.1*land(j)*(j==0)+.12*arc(j)*(1-j),sx=1+.15*c-.06*arc(j),r=.16*s*S_(PI*j),fy=5*c-5*arc(j),m=.3+.9*arc(j))
+def d_glitch(b): # marches sideways like the old arcade, half a beat a step
+    i=int(b*2)%8; x=[-15,-8,0,8,15,8,0,-8][i]; k=frac(b*2)<.14; return dict(x=x+(5 if k else 0),y=-7 if i%2 else 0,r=.09 if i%2 else -.09,sx=1.14 if k else 1,sy=.92 if k else 1,m=.9 if i%2 else .4,a=.2 if i%2 else -.2)
+def d_tiger(b):  # prowls low, then pounces on four
+    if b<3: q=b/3; return dict(x=-20*S_(PI*2*q),r=.13*math.cos(PI*2*q)-.13*(1-q)-.13*q,sy=.94+.03*S_(PI*2*b),sx=1.03,fx=-8*S_(PI*2*q),y=2,m=.35)
+    u=b-3; return dict(y=2-34*arc(u),r=.2*S_(PI*2*u),sy=.94+.16*arc(u),sx=1.03-.08*arc(u),fy=-4*arc(u),m=.35+.9*arc(u))
+def d_mango(b):  # rolls on its belly
+    t=.42*S_(PI*b/1); return dict(x=30*t,r=t,y=3*abs(S_(PI*b)),sy=.98,sx=1.02,fx=10*t,m=.5+.4*abs(S_(PI*b)),a=-.7*t)
+def d_cherry(b): # quick double hops, wagging
+    u=frac(b*2); return dict(y=-12*arc(u),sy=1-.1*land(u),sx=1+.07*land(u),r=.12*S_(PI*b),fx=5*S_(PI*b),m=.4+.6*arc(u),a=.28*S_(PI*2*b))
+def d_blaze(b):  # flickers up tall
+    f=.5+.5*S_(PI*2*b-1.2); return dict(sy=.92+.2*f+.03*S_(PI*6*b),sx=1.06-.12*f,x=5*S_(PI*b),r=.05*S_(PI*3*b),fy=-5*f,m=.35+.7*f,a=.08*S_(PI*5*b))
+def d_chill(b):  # hardly moves. That's the point
+    n=arc(frac(b/2)); return dict(r=.13*S_(PI*b/2),x=6*S_(PI*b/2),y=2-3*n,sy=.985+.02*n,fx=5*S_(PI*b/2),fy=2-3*n,m=0)
+def d_disco(b):  # strikes a pose each beat, spins on four
+    if b<3: v=snap(b,[.2,-.2,.24,0]) if b>=1 else .2*ease(b/.22); return dict(r=v,x=-55*v,y=-5*arc(frac(b)),m=.8)
+    u=b-3; w_=.24*(1-ease(u/.2)); return dict(sx=full(math.cos(2*PI*ease(u))),y=-16*arc(u),r=w_,x=-55*w_,m=1)
+def d_boo(b):    # never touches the ground
+    t=PI*b/2; return dict(x=14*S_(t),y=-16+8*S_(2*t),r=.12*math.cos(t),sy=1+.05*S_(2*t+1),sx=1-.04*S_(2*t+1),fx=6*math.cos(t),m=.5+.3*S_(2*t),a=.3*S_(2*t))
+def d_bolt(b):   # the robot
+    r=snap(b*2,[0,.2,.2,0,-.2,-.2,.0,0],.3); return dict(r=r,x=snap(b*2,[0,10,10,10,-10,-10,-10,0],.3),y=snap(b*2,[0,0,-9,0,0,-9,0,-9],.3),fx=snap(b,[0,8,0,-8],.15),m=snap(b*2,[1,.2],.2))
+def d_slay(b):   # two steps left, two steps right
+    u=frac(b); side=snap(b,[-7,-16,7,16],.45); return dict(x=side,y=-9*arc(u),sy=1-.1*land(u),sx=1+.06*land(u),r=side*-.009,fx=side*.4,m=.25,a=.1*S_(PI*b))
+def d_axo(b):    # swims on the spot
+    return dict(r=.13*S_(PI*2*b),x=7*S_(PI*2*b-.9),y=-5+4*S_(PI*b),sx=1+.03*S_(PI*2*b),fx=5*S_(PI*2*b-1.4),m=.5+.35*S_(PI*b),a=.16*S_(PI*4*b))
+def d_comet(b):  # swings through a wide arc
+    t=PI*b/2; return dict(x=24*S_(t),y=-22*S_(t)**2,r=.3*S_(t),sy=1+.06*abs(math.cos(t)),sx=1-.05*abs(math.cos(t)),fx=8*math.cos(t),m=.4+.6*abs(S_(t)),a=-.22*math.cos(t))
+def d_luna(b):   # rocks like a cradle
+    t=PI*b/2; return dict(r=.32*S_(t),x=17*S_(t),y=4*S_(t)**2,sy=1+.02*S_(2*t),fx=4*S_(t),m=.4+.2*S_(2*t),a=.4*S_(t+.6))
+def d_uni(b):    # prances, and tosses the horn
+    u=frac(b); s=-1 if int(b)%2 else 1; return dict(y=-20*arc(u),r=.2*S_(2*PI*u)*(1 if s>0 else .6),x=9*s*math.cos(PI*u)*-1,sy=1-.12*land(u)+.05*arc(u),sx=1+.08*land(u),fy=-4*S_(2*PI*u),m=.4+.6*arc(u),a=.14*S_(2*PI*u))
+def d_spark(b):  # goes off on every beat, twice as big on four
+    u=frac(b); big=2 if b>=3 else 1; p_=math.exp(-u*5)*(1-math.exp(-u*40)); k=1+.1*big*p_; return dict(sx=k,sy=k,y=-(5+13*(big-1))*arc(u),r=.07*S_(PI*b),m=.3+.8*p_,a=.12*S_(PI*b))
+DANCES=dict(Beat=d_beat,Frog=d_frog,Glitch=d_glitch,Tiger=d_tiger,Mango=d_mango,Cherry=d_cherry,Blaze=d_blaze,Chill=d_chill,Disco=d_disco,Boo=d_boo,Bolt=d_bolt,Slay=d_slay,Axo=d_axo,Comet=d_comet,Luna=d_luna,Uni=d_uni,Spark=d_spark)
+def slim(pts,tol):  # drop keys a straight line already passes through
+    if len(pts)<3: return pts
+    (f0,v0),(f1,v1)=pts[0],pts[-1]; d,i=max((abs(v-(v0+(v1-v0)*(f-f0)/(f1-f0))),i) for i,(f,v) in enumerate(pts[1:-1],1))
+    return [pts[0],pts[-1]] if d<=tol else slim(pts[:i+1],tol)[:-1]+slim(pts[i:],tol)
+def traced(fn,frames,tol,step=2): return [(f,v,LIN) for f,v in slim([(f,round(fn(f),4)) for f in range(0,frames+1,step)],tol)]
+
+# ── Jumps, when someone reacts. They move the root, over whatever the body is doing.
+def h_hop(u): return dict()
+def turn(a,cx=0,cy=-64):  # turn around the middle instead of the feet
+    return dict(x=cx-(cx*math.cos(a)-cy*S_(a)),y=cy-(cx*S_(a)+cy*math.cos(a)),r=a)
+def jump(u,h): return -h*arc(max(0,min(1,(u-.16)/.6)))
+def squish(u): return .2*math.exp(-((u-.13)/.07)**2)+.16*math.exp(-((u-.8)/.06)**2)
+def h_flip(u): t=turn(2*PI*ease((u-.18)/.56)); q=squish(u); return dict(x=t['x'],y=t['y']+jump(u,28),r=t['r'],sx=1+q*.7,sy=1-q)
+def h_spin(u): q=squish(u); return dict(y=jump(u,22),sx=full(math.cos(4*PI*ease((u-.16)/.6)))*(1+q*.7),sy=1-q)
+def h_shake(u): k=S_(PI*u); return dict(x=9*k*S_(u*44),r=.13*k*S_(u*44+1),sy=1+.06*k,sx=1-.04*k)
+def h_grow(u): k=ease(u/.35)*(1-ease((u-.6)/.4)); return dict(sx=1+.26*k,sy=1+.26*k,r=.12*k*S_(u*24))
+def h_stomp(u): i=min(2,int(u*3)); v=u*3-i; q=.16*land(v)*(u<1); return dict(y=-15*arc(v)*(u<1),r=(.13 if i%2 else -.13)*arc(v)*(u<1),sx=1+q*.6*(u>.05),sy=1-q*(u>.05))
+JUMPS=dict(Frog=h_flip,Glitch=h_shake,Cherry=h_spin,Blaze=h_grow,Chill=h_spin,Disco=h_spin,Boo=h_grow,Bolt=h_stomp,Tiger=h_stomp,Axo=h_flip,Comet=h_flip,Luna=h_grow,Spark=h_grow,Slay=h_shake)
+
 def avatar(ix,name,emoji,c):
     vm,vi,md,hy=nid(),nid(),nid(),nid(); ab,sm,sty=nid(),nid(),nid()
     N={k:nid() for k in('root','head','face','eyes','smile','open','front','back','front2','back2')}
@@ -324,28 +393,80 @@ def avatar(ix,name,emoji,c):
     t[(N['face'],X)]=[(0,0,'hold'),(70+ph,0,EIO),(82+ph,-7,'hold'),(130+ph,-7,EIO),(144+ph,7,'hold'),(200+ph,7,EIO),(214+ph,0,'hold'),(320,0,LIN)]
     t[(N['head'],ROT)]=[(0,0,EIO),(82+ph,-.05,'hold'),(130+ph,-.05,EIO),(150+ph,.05,'hold'),(200+ph,.05,EIO),(222+ph,0,'hold'),(320,0,LIN)]
     t[(N['eyes'],SY)]=blink(30+ph//2,133+ph,240+ph//2); wob(t,[(0,-.05,EIO),(80,.05,EIO),(160,-.05,EIO),(240,.05,EIO),(320,-.05,LIN)]); anim('Idle',LX['idle'],320,'loop',t)
-    t=B(); hy_,hs,hx,hr_,hx_=[],[],[],[],[]
-    for b in range(4):
-        f=b*30; s_=1 if b%2==0 else -1
-        hy_+=[(f,-60,'hold'),(f+4,-60,OUT),(f+17,-76,IN)]; hs+=[(f,.87,OUT),(f+7,1.06,EIO),(f+17,1,EIO),(f+25,1.03,IN)]; hx+=[(f,1.08,OUT),(f+7,.965,EIO),(f+17,1,EIO),(f+25,.98,IN)]
-        hr_+=[(f+13,.13*s_,EIO)]; hx_+=[(f+13,7*s_,EIO)]
-    e_=lambda ks,v:ks+[(120,v,LIN)]
-    t[(N['head'],Y)]=e_(hy_,-60); t[(N['head'],SY)]=e_(hs,.87); t[(N['head'],SX)]=e_(hx,1.08)
-    t[(N['head'],ROT)]=[(0,0,EIO)]+hr_+[(120,0,LIN)]; t[(N['head'],X)]=[(0,0,EIO)]+hx_+[(120,0,LIN)]
-    t[(N['face'],X)]=[(0,0,EIO),(18,5,EIO),(48,-5,EIO),(78,5,EIO),(108,-5,EIO),(120,0,LIN)]
-    t[(N['smile'],SX)]=[(0,0,LIN)]; t[(N['open'],SX)]=[(0,1,LIN)]; t[(N['open'],SY)]=[k for b in range(4) for k in((b*30,.5,OUT),(b*30+15,1.05,IN))]+[(120,.5,LIN)]
-    t[(N['eyes'],SY)]=blink(66); wob(t,[(0,.06,EIO),(20,-.16,EIO),(50,.16,EIO),(80,-.16,EIO),(110,.16,EIO),(120,.06,LIN)]); anim('Dancing',LX['dance'],120,'loop',t)
+    t=B(); D=DANCES[name]; at=lambda f,k,d:D((f/30)%4).get(k,d)
+    for o_,p,k,d,add,tol in(('head',X,'x',0,0,.25),('head',Y,'y',0,-60,.25),('head',ROT,'r',0,0,.004),('head',SX,'sx',1,0,.004),('head',SY,'sy',1,0,.004),('face',X,'fx',0,0,.25),('face',Y,'fy',0,0,.25)):
+        t[(N[o_],p)]=traced(lambda f:at(f,k,d)+add,120,tol)
+    closed=name=='Chill'
+    t[(N['smile'],SX)]=[(0,1 if closed else 0,LIN)]; t[(N['open'],SX)]=[(0,0 if closed else 1,LIN)]; t[(N['open'],SY)]=traced(lambda f:at(f,'m',.7),120,.02)
+    t[(N['eyes'],SY)]=blink(20+ix*37%80); swing=[(f,v,e) for f,v,e in traced(lambda f:at(f,'a',.16*S_(PI*f/30)),120,.006)]; wob(t,swing); anim('Dancing',LX['dance'],120,'loop',t)
     t=B(); t[(N['head'],SY)]=[(0,.9,EIO),(90,.96,EIO),(180,.9,LIN)]; t[(N['head'],SX)]=[(0,1.05,EIO),(90,1.02,EIO),(180,1.05,LIN)]; t[(N['head'],ROT)]=[(0,.12,EIO),(90,.09,EIO),(180,.12,LIN)]
     t[(N['eyes'],SY)]=[(0,.12,LIN)]; t[(N['smile'],SX)]=[(0,0,LIN)]; t[(N['open'],SX)]=[(0,.4,EIO),(90,.55,EIO),(180,.4,LIN)]; t[(N['open'],SY)]=[(0,.35,EIO),(90,.7,EIO),(180,.35,LIN)]; t[(N['face'],Y)]=[(0,5,LIN)]
     wob(t,[(0,.12,EIO),(90,.08,EIO),(180,.12,LIN)]); anim('Asleep',LX['sleep'],180,'loop',t)
-    r_=lambda y=196,sx=1,sy=1,ro=0:{(N['root'],Y):[(0,y,LIN)],(N['root'],SX):[(0,sx,LIN)],(N['root'],SY):[(0,sy,LIN)],(N['root'],ROT):[(0,ro,LIN)]}
+    r_=lambda y=196,sx=1,sy=1,ro=0:{(N['root'],X):[(0,120,LIN)],(N['root'],Y):[(0,y,LIN)],(N['root'],SX):[(0,sx,LIN)],(N['root'],SY):[(0,sy,LIN)],(N['root'],ROT):[(0,ro,LIN)]}
     anim('Rest',LX['hrest'],1,'oneShot',r_())
-    anim('Hype',LX['hype'],56,'oneShot',{(N['root'],Y):[(0,196,'hold'),(9,196,OUT),(25,172,IN),(40,196,LIN)],
+    if name in JUMPS:
+        J=JUMPS[name]; get=lambda f,k,d:J(f/60).get(k,d)
+        anim('Hype',LX['hype'],60,'oneShot',{(N['root'],p):traced(lambda f:get(f,k,d)+add,60,tol) for p,k,d,add,tol in((X,'x',0,120,.25),(Y,'y',0,196,.25),(SX,'sx',1,0,.004),(SY,'sy',1,0,.004),(ROT,'r',0,0,.004))})
+    else: anim('Hype',LX['hype'],56,'oneShot',{(N['root'],X):[(0,120,LIN)],(N['root'],Y):[(0,196,'hold'),(9,196,OUT),(25,172,IN),(40,196,LIN)],
       (N['root'],SX):[(0,1,EIO),(9,1.18,OUT),(16,.88,EIO),(26,1,IN),(40,1.14,OUT),(48,.97,EIO),(56,1,LIN)],(N['root'],SY):[(0,1,EIO),(9,.76,OUT),(16,1.15,EIO),(26,1,IN),(40,.82,OUT),(48,1.05,EIO),(56,1,LIN)],
       (N['root'],ROT):[(0,0,EIO),(9,-.1,OUT),(24,.16,IN),(40,0,LIN)]})
     w(f'</Artboard><ComponentAsset artboardId="{ab}" name="{name}"/>')
     w(f'<ViewModel defaultInstanceId="{vi}" name="{name}" id="{vm}"><ViewModelPropertyNumber name="mood" id="{md}"/><ViewModelPropertyTrigger name="hype" id="{hy}"/><ViewModelInstance exports="true" name="Default" id="{vi}"><ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="{md}"/><ViewModelInstanceTrigger propertyValue="0" viewModelPropertyId="{hy}"/></ViewModelInstance></ViewModel>')
 for i_,(n_,e,c_) in enumerate(CAST): avatar(i_,n_,e,c_)
+
+# ───────────── Stickers: what people throw at each other. Sent as the emoji, so older apps still show something.
+# Parts go front to back: name, (x, y) it turns around, shapes, and how it moves over u (0 to 1), one loop.
+YEL,ORG,SKY,WHT='FFFFC93C','FFFF6A2B','FF3BA0FF','FFFFFFFF'
+two=lambda u:frac(u*2)
+def thump(u,at): d=u-at; return math.exp(-d*16)*(1-math.exp(-d*70)) if d>0 else 0
+heart='M 0 34 C -14 22 -40 6 -40 -14 C -40 -34 -14 -40 0 -20 C 14 -40 40 -34 40 -14 C 40 6 14 22 0 34 Z'
+line=lambda x1,y1,x2,y2,c,w_,**k:G(poly([(x1,y1),(x2,y2)],0,False),None,c,w_,**k)
+bit=lambda i,c,dx,dy:(f'Bit {i}',(-12,8),[G(rc(9,9,2.5) if i%2 else el(9,9),c,stick=True)],lambda u,i=i,dx=dx,dy=dy:(lambda v:dict(x=-12+dx*(1-(1-v)**2),y=8+dy*(1-(1-v)**2)+30*v*v,r=7*v,o=min(1,(1-v)*2.5),sx=min(1,v*9),sy=min(1,v*9)))(frac(u+.02*i)))
+STICKERS=[
+('Fire','🔥',60,[('Core',(0,38),[G(bez('M 0 -40 C 14 -26 22 -18 21 -6 C 20 6 12 10 0 10 C -12 10 -20 6 -21 -6 C -22 -18 -10 -26 0 -40 Z'),YEL)],lambda u:dict(sy=1+.2*S_(4*PI*u+1),sx=1-.08*S_(4*PI*u+1),r=.08*S_(2*PI*u))),
+  ('Flame',(0,40),[G(bez('M 4 -88 C 10 -66 32 -56 40 -32 C 50 -6 34 12 0 12 C -34 12 -50 -8 -40 -30 C -36 -40 -30 -46 -28 -56 C -20 -52 -16 -48 -14 -42 C -6 -54 0 -70 4 -88 Z'),ORG,stick=True)],lambda u:dict(sy=1+.09*S_(4*PI*u),sx=1-.06*S_(4*PI*u),r=.05*S_(2*PI*u+1)))]),
+('Heart','❤️',60,[('Heart',(0,4),[G(bez('M -26 -16 C -25 -23 -20 -26 -14 -26'),None,'FFFF9DB0',6),G(bez(heart),'FFF2304F',stick=True)],lambda u:dict(sx=1+.5*thump(u,.02)+.36*thump(u,.24),sy=1+.5*thump(u,.02)+.36*thump(u,.24),r=.06*S_(2*PI*u)))]),
+('Sob','😭',60,[(f'Drop {i}{"L" if s_<0 else "R"}',(17*s_,8),[G(bez('M 0 -9 C 5 -2 7 2 7 5 C 7 9 4 11 0 11 C -4 11 -7 9 -7 5 C -7 2 -5 -2 0 -9 Z'),SKY,stick=True)],lambda u,i=i,s_=s_:(lambda v:dict(x=(17+20*v)*s_,y=-2+50*v*v,o=min(1,v*8,(1-v)*5),r=-.5*s_*v))(frac(u*1+i/3))) for i in range(3) for s_ in(-1,1)]+[
+  ('Face',(0,0),[G(bez(f'M {17*s_-9} -10 C {17*s_-5} -3 {17*s_+5} -3 {17*s_+9} -10'),None,I_,5) for s_ in(-1,1)]+[line(27*s_,-26,13*s_,-22,I_,4) for s_ in(-1,1)]+[G(el(30,24),I_,y=21,name='Mouth'),G(el(88,86),YEL,stick=True)],lambda u:dict(x=1.6*S_(12*PI*u),y=1.5*S_(4*PI*u),r=.07*S_(4*PI*u)))]),
+('Skull','💀',60,[('Top',(0,-10),[G(el(20,24),I_,x=17*s_,y=2) for s_ in(-1,1)]+[G(poly([(0,14),(-5,23),(5,23)],2),I_),G(bez('M 0 -38 C 30 -38 44 -20 44 2 C 44 18 34 28 22 30 L -22 30 C -34 28 -44 18 -44 2 C -44 -20 -30 -38 0 -38 Z'),PALE,stick=True)],lambda u:dict(y=-10-6*arc(two(u)),r=-.12*S_(2*PI*u))),
+  ('Jaw',(0,28),[line(x,-4,x,8,I_,4) for x in(-9,0,9)]+[G(rc(42,24,8),PALE,y=2,stick=True)],lambda u:dict(y=28+7*arc(two(u)),r=-.06*S_(2*PI*u)))]),
+('Dance','🕺',60,[('Head',(0,-34),[G(bez('M -13 -2 C -15 -20 15 -20 13 -2 C 6 -9 -6 -9 -13 -2 Z'),I_),G(el(24,25),YEL,stick=True)],lambda u:dict(x=5*S_(2*PI*u),r=.2*S_(2*PI*u))),
+  ('Arm up',(11,-15),[G(el(11,11),YEL,x=24,y=-24,stick=True),line(0,0,22,-22,'FF7C55E0',10,stick=True)],lambda u:dict(r=.9*(ease(u*5)-ease((u-.5)*5)),x=11+3*S_(2*PI*u))),
+  ('Arm down',(-11,-15),[G(el(11,11),YEL,x=-20,y=20,stick=True),line(0,0,-19,18,'FF7C55E0',10,stick=True)],lambda u:dict(r=1.1*(ease(u*5)-ease((u-.5)*5)),x=-11+3*S_(2*PI*u))),
+  ('Body',(0,-4),[G(poly([(-6,-16),(0,-4),(6,-16)],0),PALE),G(rc(30,34,10),'FFA982FF',stick=True)],lambda u:dict(x=-3*S_(2*PI*u),r=-.12*S_(2*PI*u))),
+  ('Leg L',(-7,12),[line(-5,32,-14,32,I_,8,stick=True),line(0,0,-5,30,'FF7C55E0',11,stick=True)],lambda u:dict(r=.34*arc(frac(u*2))*(u<.5),x=-7-4*S_(2*PI*u))),
+  ('Leg R',(7,12),[line(5,32,14,32,I_,8,stick=True),line(0,0,5,30,'FF7C55E0',11,stick=True)],lambda u:dict(r=-.34*arc(frac(u*2))*(u>=.5),x=7-4*S_(2*PI*u)))]),
+('Shout','🗣️',60,[(f'Wave {i}',(10,0),[G(bez(f'M {10+i*13} {-9-i*7} C {17+i*14} {-4-i*2} {17+i*14} {4+i*2} {10+i*13} {9+i*7}'),None,LIME,7,stick=True)],lambda u,i=i:(lambda v:dict(o=max(0,min(1,v*7,(1-v)*2.2)),x=6+7*v))(frac(two(u)-i*.16))) for i in range(3)]+[
+  ('Tongue',(-20,11),[G(el(28,16),PINK)],lambda u:dict(sy=.5+.6*arc(two(u)),y=6+7*arc(two(u)))),
+  ('Mouth',(-20,0),[G(rc(26,8,4),WHT,y=-13),G(el(42,36),I_),G(el(62,56),'FFF2304F',stick=True)],lambda u:dict(sy=.62+.44*arc(two(u)),sx=1.08-.12*arc(two(u)),r=-.06))]),
+('Hundred','💯',60,[(f'Digit {i}',(x,-6),[g],lambda u,i=i,x=x:dict(y=-6-13*arc(max(0,min(1,(two(u)*1.5-i*.2))))),) for i,x,g in((0,-34,G(poly([(-9,-14),(2,-22),(2,20)],0,False),None,'FFF2304F',10,stick=True)),(1,-6,G(el(24,40),None,'FFF2304F',10,stick=True)),(2,29,G(el(24,40),None,'FFF2304F',10,stick=True)))]+[
+  (f'Line {i}',(-40+i*8,28+i*12),[line(0,0,72-i*18,-6,'FFF2304F',7,stick=True)],lambda u,i=i:dict(sx=.25+.75*ease((u-.08-i*.12)/.25)*(1-ease((u-.9)/.1)))) for i in(0,1)]),
+('Party','🎉',90,[bit(i,c,dx,dy) for i,(c,dx,dy) in enumerate(((PINK,46,-52),(SKY,20,-62),(LIME,58,-22),(YEL,-6,-56),('FFA982FF',62,-46),(PINK,36,-34)))]+[
+  ('Cone',(-22,20),[line(-12,-7,5,13,PINK,6),line(-18,6,-6,19,SKY,6),G(bez('M 8 -26 C 18 -22 26 -14 28 -4 C 20 -2 4 -14 8 -26 Z'),I_),G(poly([(8,-28),(30,-4),(-24,24)],6),'FFFFB627',stick=True)],lambda u:(lambda k:dict(x=-22-8*k,y=20+8*k,sx=1+.12*k,sy=1-.06*k))(thump(u,0)*1.4))]),
+('Eyes','👀',120,[(f'Pupil {s_}',(23*s_,0),[G(el(7,8),WHT,x=4,y=-7),G(el(20,26),I_)],lambda u,s_=s_:dict(x=23*s_+snap(u*4,[-8,-8,8,8],.16),y=snap(u*4,[2,2,-3,2],.16),sy=1-.9*max(0,1-abs(u-.46)/.04))) for s_ in(-1,1)]+[
+  (f'Eye {s_}',(23*s_,0),[G(el(42,58),WHT,stick=True)],lambda u:dict(sy=1-.88*max(0,1-abs(u-.46)/.04))) for s_ in(-1,1)]),
+('Rocket','🚀',60,[('Ship',(0,-6),[G(el(17,17),SKY,y=-12),G(el(25,25),I_,y=-12),G(bez('M 0 -46 C 10 -38 16 -30 18 -22 L -18 -22 C -16 -30 -10 -38 0 -46 Z'),PINK),G(bez('M 0 -46 C 22 -30 26 4 14 24 L -14 24 C -26 4 -22 -30 0 -46 Z'),PALE,stick=True)]+[G(bez(f'M {17*s_} -2 C {34*s_} 8 {36*s_} 22 {32*s_} 32 L {12*s_} 20 Z'),PINK,stick=True) for s_ in(-1,1)],lambda u:dict(x=1.4*S_(14*PI*u),y=-6-5*S_(2*PI*u),r=.05*S_(4*PI*u))),
+  ('Blast in',(0,20),[G(bez('M -7 -4 C -8 8 -3 14 0 20 C 3 14 8 8 7 -4 Z'),YEL)],lambda u:dict(sy=1+.4*S_(10*PI*u),y=20-5*S_(2*PI*u))),
+  ('Blast',(0,20),[G(bez('M -13 -4 C -15 14 -6 22 0 34 C 6 22 15 14 13 -4 Z'),ORG,stick=True)],lambda u:dict(sy=1+.26*S_(8*PI*u),y=20-5*S_(2*PI*u)))]),
+('Clap','👏',30,[('Pop',(0,-32),[line(x1,y1,x2,y2,LIME,6,stick=True) for x1,y1,x2,y2 in((0,-8,0,-20),(-14,-4,-23,-13),(14,-4,23,-13))],lambda u:dict(o=max(0,1-u*2.6),sx=.7+.6*u,sy=.7+.6*u))]+[
+  (f'Hand {s_}',(10*s_,38),[line(x*s_,-30,(x-1)*s_,l_,c,10,stick=True) for x,l_ in((-4,-56),(6,-58),(16,-52))]+[line(23*s_,-14,31*s_,-30,c,10,stick=True),G(rc(34,38,14),c,x=6*s_,y=-18,stick=True)],lambda u,s_=s_:dict(r=.42*s_*arc(u)**.8,x=(9+7*arc(u))*s_)) for s_,c in((1,YEL),(-1,'FFFFB03A'))]),
+('Crown','👑',120,[('Glint',(24,-26),[G(poly([(0,-13),(3,-3),(13,0),(3,3),(0,13),(-3,3),(-13,0),(-3,-3)]),WHT)],lambda u:(lambda k:dict(sx=k,sy=k,r=1.6*u))(max(0,S_(4*PI*u)))),
+  ('Crown',(0,30),[G(el(11,11),c,x=x,y=-7) for x,c in((-22,PINK),(0,SKY),(22,LIME))]+[G(el(12,12),PINK,x=x,y=y,stick=True) for x,y in((-42,-48),(0,-64),(42,-48))]+[G(bez('M -36 4 L -42 -44 L -20 -24 L 0 -58 L 20 -24 L 42 -44 L 36 4 Z'),'FFFFB627',stick=True)],lambda u:dict(r=.13*S_(2*PI*u),y=30-9*arc(two(u)),sy=1-.1*land(two(u)),sx=1+.06*land(two(u))))]),
+]
+def sticker(ix,name,frames,parts):
+    ab,sty,al=nid(),nid(),nid(); T_={}; fit={'Party':(1.08,-7,9),'Shout':(.88,-9,0),'Fire':(.94,0,5),'Rocket':(.94,0,1),'Clap':(.84,0,3)}.get(name,(1,0,0))
+    w(f'<!-- {name} --><Artboard x="{560+(ix%8)*150}" y="{1800+ix//8*150}" clip="false" styleId="{sty}" width="120" height="120" name="{name}" id="{ab}"><LayoutComponentStyle name="Style" id="{sty}"/><Node x="{60+fit[1]}" y="{60+fit[2]}" scaleX="{fit[0]}" scaleY="{fit[0]}" name="All" id="{al}">')
+    for outline in(False,True):
+        for nm,(px,py),shapes,fn in parts:
+            sh=[g for g in shapes if g.stick] if outline else shapes
+            if not sh: continue
+            i=nid(); w(f'<Node x="{px}" y="{py}" name="{nm}{" outline" if outline else ""}" id="{i}">'+''.join(g.xml(outline) for g in sh)+'</Node>')
+            seen=[fn(f/frames) for f in range(0,frames,2)]
+            for k,p_,d,tol in(('x',X,px,.2),('y',Y,py,.2),('r',ROT,0,.006),('sx',SX,1,.006),('sy',SY,1,.006),('o',OP,1,.02)):
+                if any(k in q for q in seen):
+                    pts=[(f,round(fn(min(f,frames-.01)/frames).get(k,d),4)) for f in range(0,frames+1,2)]; T_[(i,p_)]=[(f,v,LIN) for f,v in slim(pts,tol)]
+    w('</Node>'); anim('Loop',nid(),frames,'loop',T_); w('</Artboard>')
+for i_,(n_,e,fr,ps) in enumerate(STICKERS): sticker(i_,n_,fr,ps)
 
 w('</Rive>')
 import xml.dom.minidom as m
@@ -411,6 +532,6 @@ def artboard(ab):
         anims[an_.get('name')]={'frames':int(an_.get('duration')),'loop':an_.get('loopValue')=='loop','tracks':tr}
     return {'w':int(ab.get('width')),'h':int(ab.get('height')),'root':root.get('c',[]),'anims':anims}
 doc=ET.fromstring(s); data={a.get('name'):artboard(a) for a in doc.iter('Artboard') if a.get('name')!='Loop'}
-data={'emoji':{n_:e_ for n_,e_,_ in CAST},'earned':EARNED,'art':data}
+data={'emoji':{n_:e_ for n_,e_,_ in CAST},'earned':EARNED,'stickers':{e_:n_ for n_,e_,*_ in STICKERS},'art':data}
 import sys  # pass the web site's copy as an argument to update it too
 for p_ in (HERE+'/../assets/characters.json',*sys.argv[1:]): json.dump(data,open(p_,'w'),ensure_ascii=False,separators=(',',':'))

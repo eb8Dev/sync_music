@@ -392,6 +392,19 @@ void main() {
     await close(t);
   });
 
+  testWidgets('DJ lights and stickers', (t) async {
+    await open(t);
+    await enter(t, snapshot(theme: 0, members: crowd, queue: songs, playing: true, elapsed: 20000, settings: {'lights': true}));
+    for (final name in ['Fire', 'Heart', 'Sob', 'Skull', 'Dance']) {
+      await t.tap(find.bySemanticsLabel('React: $name').first, warnIfMissed: false);
+      await t.pump(const Duration(milliseconds: 150));
+    }
+    await t.pump(const Duration(milliseconds: 500));
+    expect(socket.sent.where((s) => s.event == 'SEND_REACTION').map((s) => (s.data! as Map)['emoji']).first, '🔥');
+    await shot(t, 'lights');
+    await close(t);
+  });
+
   testWidgets('small window shows only the video', (t) async {
     await open(t);
     await enter(t, snapshot(members: crowd, queue: songs, playing: true, elapsed: 20000));
