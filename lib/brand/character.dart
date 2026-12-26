@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -60,6 +61,26 @@ abstract final class Cast {
     canvas.restore();
   }
 
+  /// Stickers change ten times a second, like something drawn by hand. Each drawing is made once and
+  /// kept, because a whole bar of them redrawn on every frame costs a phone half its frame rate.
+  static const stickerStep = Duration(milliseconds: 100);
+  static final Map<(String, int), ui.Image> _drawn = {};
+  static final Paint _smooth = Paint()..filterQuality = FilterQuality.medium;
+
+  static void drawSticker(Canvas canvas, String name, {required double size, required double at}) {
+    final steps = _art[name]!.clips['Loop']!.frames ~/ 6;
+    final step = (at * 10).floor() % steps;
+    final image = _drawn[(name, step)] ??= () {
+      final recorder = ui.PictureRecorder();
+      draw(Canvas(recorder), name, width: 200, clip: 'Loop', at: step / 10 + 0.01);
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(200, 200);
+      picture.dispose();
+      return image;
+    }();
+    canvas.drawImageRect(image, const Rect.fromLTWH(0, 0, 200, 200), Rect.fromLTWH(0, 0, size, size), _smooth);
+  }
+
   static String nameFor(String emoji) => _names[faceFor(emoji)] ?? 'Beat';
 }
 
@@ -77,20 +98,21 @@ class Sticker extends StatefulWidget {
   State<Sticker> createState() => _StickerState();
 }
 
-class _StickerState extends State<Sticker> with SingleTickerProviderStateMixin {
-  late final _ticker = createTicker((_) => _frame.value++);
+class _StickerState extends State<Sticker> {
+  Timer? _timer;
   final _frame = ValueNotifier(0);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final moves = !Motion.reduced(context) && Cast.stickers.containsKey(widget.emoji);
-    if (moves != _ticker.isActive) moves ? _ticker.start() : _ticker.stop();
+    _timer?.cancel();
+    _timer = moves && TickerMode.valuesOf(context).enabled ? Timer.periodic(Cast.stickerStep, (_) => _frame.value++) : null;
   }
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _timer?.cancel();
     _frame.dispose();
     super.dispose();
   }
@@ -117,7 +139,7 @@ class _StickerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) =>
-      Cast.draw(canvas, name, width: size.width, clip: 'Loop', at: still ? 0.4 : Cast.clock().microsecondsSinceEpoch / 1e6);
+      Cast.drawSticker(canvas, name, size: size.width, at: still ? 0.4 : Cast.clock().millisecondsSinceEpoch / 1000);
 
   @override
   bool shouldRepaint(_StickerPainter old) => old.name != name || old.still != still;

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/core/room.dart';
 import 'package:sync_music/core/season.dart';
 import 'package:sync_music/core/server_clock.dart';
@@ -404,9 +405,12 @@ class PartyNotifier extends Notifier<PartyState> {
   }
 
   Future<void> setTheme(int index) => _do('CHANGE_THEME', {'themeIndex': index});
-  Future<void> setSetting(String key, bool value) => _do('UPDATE_SETTINGS', {
-    'settings': {key: value},
-  });
+  Future<void> setSetting(String key, bool value) async {
+    await _do('UPDATE_SETTINGS', {
+      'settings': {key: value},
+    });
+    if (key == 'lights' && value) _analytics.log('dj_lights_on');
+  }
 
   Future<void> guess(String trackId, String uid) async {
     await _do('GUESS', {'trackId': trackId, 'uid': uid});
@@ -419,6 +423,7 @@ class PartyNotifier extends Notifier<PartyState> {
     _reactions.add(emoji);
     if (state.room case final room?) _jumps.add(room.you);
     _quietly(_do('SEND_REACTION', {'emoji': emoji}));
+    if (Cast.stickers[emoji] case final name?) _analytics.log('sticker_sent', {'sticker': name});
   }
 }
 

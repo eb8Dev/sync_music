@@ -126,7 +126,7 @@ class _FieldPainter extends CustomPainter {
       canvas.scale(scale);
       if (e.sticker case final name?) {
         canvas.translate(-_size / 2, -_size / 2);
-        Cast.draw(canvas, name, width: _size, clip: 'Loop', at: still ? 0.4 : e.age * 1.9 / e.speed);
+        Cast.drawSticker(canvas, name, size: _size, at: still ? 0.4 : e.age * 1.9 / e.speed);
       } else if (e.painter case final text?) {
         text.paint(canvas, Offset(-text.width / 2, -text.height / 2));
       }
