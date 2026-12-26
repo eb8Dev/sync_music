@@ -414,57 +414,116 @@ def avatar(ix,name,emoji,c):
     w(f'<ViewModel defaultInstanceId="{vi}" name="{name}" id="{vm}"><ViewModelPropertyNumber name="mood" id="{md}"/><ViewModelPropertyTrigger name="hype" id="{hy}"/><ViewModelInstance exports="true" name="Default" id="{vi}"><ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="{md}"/><ViewModelInstanceTrigger propertyValue="0" viewModelPropertyId="{hy}"/></ViewModelInstance></ViewModel>')
 for i_,(n_,e,c_) in enumerate(CAST): avatar(i_,n_,e,c_)
 
-# ───────────── Stickers: what people throw at each other. Sent as the emoji, so older apps still show something.
+# ───────────── Stickers: our own characters acting things out. Sent as the emoji, so older apps still show
+# something. They should look made by hand: an ink line, colour printed slightly off it, and ten drawings
+# a second with a wobble instead of smooth motion.
 # Parts go front to back: name, (x, y) it turns around, shapes, and how it moves over u (0 to 1), one loop.
-YEL,ORG,SKY,WHT='FFFFC93C','FFFF6A2B','FF3BA0FF','FFFFFFFF'
-two=lambda u:frac(u*2)
-def thump(u,at): d=u-at; return math.exp(-d*16)*(1-math.exp(-d*70)) if d>0 else 0
-heart='M 0 34 C -14 22 -40 6 -40 -14 C -40 -34 -14 -40 0 -20 C 14 -40 40 -34 40 -14 C 40 6 14 22 0 34 Z'
-line=lambda x1,y1,x2,y2,c,w_,**k:G(poly([(x1,y1),(x2,y2)],0,False),None,c,w_,**k)
-bit=lambda i,c,dx,dy:(f'Bit {i}',(-12,8),[G(rc(9,9,2.5) if i%2 else el(9,9),c,stick=True)],lambda u,i=i,dx=dx,dy=dy:(lambda v:dict(x=-12+dx*(1-(1-v)**2),y=8+dy*(1-(1-v)**2)+30*v*v,r=7*v,o=min(1,(1-v)*2.5),sx=min(1,v*9),sy=min(1,v*9)))(frac(u+.02*i)))
+YEL,ORG,SKY,WHT,RED='FFFFC93C','FFFF6A2B','FF3BA0FF','FFFFFFFF','FFF2304F'
+LOOK={n_:c_ for n_,_,c_ in CAST}
+def ink(*gs,off=(3,3),w_=5):  # a filled shape: line, colour a bit off, paper
+    r=[]
+    for g in gs: r+=[G(g.geo,None,I_,w_,x=g.x,y=g.y,r=g.r),G(g.geo,g.f,x=g.x+off[0],y=g.y+off[1],r=g.r,op=g.op),G(g.geo,P_,x=g.x,y=g.y,r=g.r,stick=True)]
+    return r
+def limb(d,c,w_=9): return [G(bez(d),None,c,w_),G(bez(d),None,I_,w_+9,stick=True)]
+def pen(d,w_=5,c=I_): return G(bez(d),None,c,w_)
+def look(n_,*skip): return ink(*[g for g in LOOK[n_]['body'] if g.name not in skip])
+def acc_(n_,k): return ink(*[g for g in LOOK[n_][k][1] if g.f])
+def marks(n_): return [g for g in LOOK[n_]['extra'] if g.name!='Cheek']
+def eyes_(x=22,y=0,wd=15,h=20,dx=0,dy=0): return [q for s_ in(-1,1) for q in(G(el(5,6),WHT,x=s_*x+dx+2.5,y=y+dy-4.5),G(el(wd,h),I_,x=s_*x+dx,y=y+dy))]
+def happy(x=22,y=0,k=9): return [pen(f'M {s_*x-k} {y+4} C {s_*x-k*.5} {y-6} {s_*x+k*.5} {y-6} {s_*x+k} {y+4}') for s_ in(-1,1)]
+def shut(x=22,y=0,k=9): return [pen(f'M {s_*x-k} {y-3} C {s_*x-k*.5} {y+6} {s_*x+k*.5} {y+6} {s_*x+k} {y-3}') for s_ in(-1,1)]
+def crossed(x=20,y=0,k=7): return [pen(f'M {s_*x-k} {y-k} L {s_*x+k} {y+k} M 0 0'.replace(' M 0 0','')) for s_ in(-1,1)]+[pen(f'M {s_*x+k} {y-k} L {s_*x-k} {y+k}') for s_ in(-1,1)]
+def blush(x=40,y=14,c='FFFF5C97',op=.6): return [G(el(18,11),c,x=s_*x,y=y,op=op) for s_ in(-1,1)]
+def grin(y=16,w_=15,d=17): return [G(el(w_*1.1,d*.5),PINK,y=y+d*.72),G(bez(f'M {-w_} {y} C {-w_*.4} {y+4} {w_*.4} {y+4} {w_} {y} C {w_} {y+d*1.35} {-w_} {y+d*1.35} {-w_} {y} Z'),I_)]
+def paws(c,d=21): return ink(G(el(d,d),c),off=(2,2))
+HEART='M 0 30 C -12 20 -36 6 -36 -12 C -36 -30 -13 -35 0 -18 C 13 -35 36 -30 36 -12 C 36 6 12 20 0 30 Z'
+TEAR='M 0 -11 C 6 -3 9 2 9 6 C 9 11 5 14 0 14 C -5 14 -9 11 -9 6 C -9 2 -6 -3 0 -11 Z'
+beat=lambda u,n=2:arc((u*n)%1)
+hop_=lambda u,h=10,n=2:dict(y=-h*beat(u,n),sy=1-.1*land((u*n)%1),sx=1+.07*land((u*n)%1))
+join=lambda *d:{k:v for q in d for k,v in q.items()}
+fly=lambda v,x0,y0,dx,dy,drop=0:dict(x=x0+dx*v,y=y0+dy*v+drop*v*v,o=1 if v<.86 else 0,sx=min(1,.35+v*3),sy=min(1,.35+v*3))
+def bits(n_,x0,y0): return [(f'Bit {i}',(x0,y0),ink(G(rc(13,13,3) if i%2 else el(13,13),c),off=(1.5,1.5),w_=4),lambda u,i=i,dx=dx,dy=dy:join(fly((u*1.5+i*.23)%1,x0,y0,dx,dy,46),dict(r=3*((u*1.5+i*.23)%1)*(1 if i%2 else -1)))) for i,(c,dx,dy) in enumerate(n_)]
 STICKERS=[
-('Fire','🔥',60,[('Core',(0,38),[G(bez('M 0 -40 C 14 -26 22 -18 21 -6 C 20 6 12 10 0 10 C -12 10 -20 6 -21 -6 C -22 -18 -10 -26 0 -40 Z'),YEL)],lambda u:dict(sy=1+.2*S_(4*PI*u+1),sx=1-.08*S_(4*PI*u+1),r=.08*S_(2*PI*u))),
-  ('Flame',(0,40),[G(bez('M 4 -88 C 10 -66 32 -56 40 -32 C 50 -6 34 12 0 12 C -34 12 -50 -8 -40 -30 C -36 -40 -30 -46 -28 -56 C -20 -52 -16 -48 -14 -42 C -6 -54 0 -70 4 -88 Z'),ORG,stick=True)],lambda u:dict(sy=1+.09*S_(4*PI*u),sx=1-.06*S_(4*PI*u),r=.05*S_(2*PI*u+1)))]),
-('Heart','❤️',60,[('Heart',(0,4),[G(bez('M -26 -16 C -25 -23 -20 -26 -14 -26'),None,'FFFF9DB0',6),G(bez(heart),'FFF2304F',stick=True)],lambda u:dict(sx=1+.5*thump(u,.02)+.36*thump(u,.24),sy=1+.5*thump(u,.02)+.36*thump(u,.24),r=.06*S_(2*PI*u)))]),
-('Sob','😭',60,[(f'Drop {i}{"L" if s_<0 else "R"}',(17*s_,8),[G(bez('M 0 -9 C 5 -2 7 2 7 5 C 7 9 4 11 0 11 C -4 11 -7 9 -7 5 C -7 2 -5 -2 0 -9 Z'),SKY,stick=True)],lambda u,i=i,s_=s_:(lambda v:dict(x=(17+20*v)*s_,y=-2+50*v*v,o=min(1,v*8,(1-v)*5),r=-.5*s_*v))(frac(u*1+i/3))) for i in range(3) for s_ in(-1,1)]+[
-  ('Face',(0,0),[G(bez(f'M {17*s_-9} -10 C {17*s_-5} -3 {17*s_+5} -3 {17*s_+9} -10'),None,I_,5) for s_ in(-1,1)]+[line(27*s_,-26,13*s_,-22,I_,4) for s_ in(-1,1)]+[G(el(30,24),I_,y=21,name='Mouth'),G(el(88,86),YEL,stick=True)],lambda u:dict(x=1.6*S_(12*PI*u),y=1.5*S_(4*PI*u),r=.07*S_(4*PI*u)))]),
-('Skull','💀',60,[('Top',(0,-10),[G(el(20,24),I_,x=17*s_,y=2) for s_ in(-1,1)]+[G(poly([(0,14),(-5,23),(5,23)],2),I_),G(bez('M 0 -38 C 30 -38 44 -20 44 2 C 44 18 34 28 22 30 L -22 30 C -34 28 -44 18 -44 2 C -44 -20 -30 -38 0 -38 Z'),PALE,stick=True)],lambda u:dict(y=-10-6*arc(two(u)),r=-.12*S_(2*PI*u))),
-  ('Jaw',(0,28),[line(x,-4,x,8,I_,4) for x in(-9,0,9)]+[G(rc(42,24,8),PALE,y=2,stick=True)],lambda u:dict(y=28+7*arc(two(u)),r=-.06*S_(2*PI*u)))]),
-('Dance','🕺',60,[('Head',(0,-34),[G(bez('M -13 -2 C -15 -20 15 -20 13 -2 C 6 -9 -6 -9 -13 -2 Z'),I_),G(el(24,25),YEL,stick=True)],lambda u:dict(x=5*S_(2*PI*u),r=.2*S_(2*PI*u))),
-  ('Arm up',(11,-15),[G(el(11,11),YEL,x=24,y=-24,stick=True),line(0,0,22,-22,'FF7C55E0',10,stick=True)],lambda u:dict(r=.9*(ease(u*5)-ease((u-.5)*5)),x=11+3*S_(2*PI*u))),
-  ('Arm down',(-11,-15),[G(el(11,11),YEL,x=-20,y=20,stick=True),line(0,0,-19,18,'FF7C55E0',10,stick=True)],lambda u:dict(r=1.1*(ease(u*5)-ease((u-.5)*5)),x=-11+3*S_(2*PI*u))),
-  ('Body',(0,-4),[G(poly([(-6,-16),(0,-4),(6,-16)],0),PALE),G(rc(30,34,10),'FFA982FF',stick=True)],lambda u:dict(x=-3*S_(2*PI*u),r=-.12*S_(2*PI*u))),
-  ('Leg L',(-7,12),[line(-5,32,-14,32,I_,8,stick=True),line(0,0,-5,30,'FF7C55E0',11,stick=True)],lambda u:dict(r=.34*arc(frac(u*2))*(u<.5),x=-7-4*S_(2*PI*u))),
-  ('Leg R',(7,12),[line(5,32,14,32,I_,8,stick=True),line(0,0,5,30,'FF7C55E0',11,stick=True)],lambda u:dict(r=-.34*arc(frac(u*2))*(u>=.5),x=7-4*S_(2*PI*u)))]),
-('Shout','🗣️',60,[(f'Wave {i}',(10,0),[G(bez(f'M {10+i*13} {-9-i*7} C {17+i*14} {-4-i*2} {17+i*14} {4+i*2} {10+i*13} {9+i*7}'),None,LIME,7,stick=True)],lambda u,i=i:(lambda v:dict(o=max(0,min(1,v*7,(1-v)*2.2)),x=6+7*v))(frac(two(u)-i*.16))) for i in range(3)]+[
-  ('Tongue',(-20,11),[G(el(28,16),PINK)],lambda u:dict(sy=.5+.6*arc(two(u)),y=6+7*arc(two(u)))),
-  ('Mouth',(-20,0),[G(rc(26,8,4),WHT,y=-13),G(el(42,36),I_),G(el(62,56),'FFF2304F',stick=True)],lambda u:dict(sy=.62+.44*arc(two(u)),sx=1.08-.12*arc(two(u)),r=-.06))]),
-('Hundred','💯',60,[(f'Digit {i}',(x,-6),[g],lambda u,i=i,x=x:dict(y=-6-13*arc(max(0,min(1,(two(u)*1.5-i*.2))))),) for i,x,g in((0,-34,G(poly([(-9,-14),(2,-22),(2,20)],0,False),None,'FFF2304F',10,stick=True)),(1,-6,G(el(24,40),None,'FFF2304F',10,stick=True)),(2,29,G(el(24,40),None,'FFF2304F',10,stick=True)))]+[
-  (f'Line {i}',(-40+i*8,28+i*12),[line(0,0,72-i*18,-6,'FFF2304F',7,stick=True)],lambda u,i=i:dict(sx=.25+.75*ease((u-.08-i*.12)/.25)*(1-ease((u-.9)/.1)))) for i in(0,1)]),
-('Party','🎉',90,[bit(i,c,dx,dy) for i,(c,dx,dy) in enumerate(((PINK,46,-52),(SKY,20,-62),(LIME,58,-22),(YEL,-6,-56),('FFA982FF',62,-46),(PINK,36,-34)))]+[
-  ('Cone',(-22,20),[line(-12,-7,5,13,PINK,6),line(-18,6,-6,19,SKY,6),G(bez('M 8 -26 C 18 -22 26 -14 28 -4 C 20 -2 4 -14 8 -26 Z'),I_),G(poly([(8,-28),(30,-4),(-24,24)],6),'FFFFB627',stick=True)],lambda u:(lambda k:dict(x=-22-8*k,y=20+8*k,sx=1+.12*k,sy=1-.06*k))(thump(u,0)*1.4))]),
-('Eyes','👀',120,[(f'Pupil {s_}',(23*s_,0),[G(el(7,8),WHT,x=4,y=-7),G(el(20,26),I_)],lambda u,s_=s_:dict(x=23*s_+snap(u*4,[-8,-8,8,8],.16),y=snap(u*4,[2,2,-3,2],.16),sy=1-.9*max(0,1-abs(u-.46)/.04))) for s_ in(-1,1)]+[
-  (f'Eye {s_}',(23*s_,0),[G(el(42,58),WHT,stick=True)],lambda u:dict(sy=1-.88*max(0,1-abs(u-.46)/.04))) for s_ in(-1,1)]),
-('Rocket','🚀',60,[('Ship',(0,-6),[G(el(17,17),SKY,y=-12),G(el(25,25),I_,y=-12),G(bez('M 0 -46 C 10 -38 16 -30 18 -22 L -18 -22 C -16 -30 -10 -38 0 -46 Z'),PINK),G(bez('M 0 -46 C 22 -30 26 4 14 24 L -14 24 C -26 4 -22 -30 0 -46 Z'),PALE,stick=True)]+[G(bez(f'M {17*s_} -2 C {34*s_} 8 {36*s_} 22 {32*s_} 32 L {12*s_} 20 Z'),PINK,stick=True) for s_ in(-1,1)],lambda u:dict(x=1.4*S_(14*PI*u),y=-6-5*S_(2*PI*u),r=.05*S_(4*PI*u))),
-  ('Blast in',(0,20),[G(bez('M -7 -4 C -8 8 -3 14 0 20 C 3 14 8 8 7 -4 Z'),YEL)],lambda u:dict(sy=1+.4*S_(10*PI*u),y=20-5*S_(2*PI*u))),
-  ('Blast',(0,20),[G(bez('M -13 -4 C -15 14 -6 22 0 34 C 6 22 15 14 13 -4 Z'),ORG,stick=True)],lambda u:dict(sy=1+.26*S_(8*PI*u),y=20-5*S_(2*PI*u)))]),
-('Clap','👏',30,[('Pop',(0,-32),[line(x1,y1,x2,y2,LIME,6,stick=True) for x1,y1,x2,y2 in((0,-8,0,-20),(-14,-4,-23,-13),(14,-4,23,-13))],lambda u:dict(o=max(0,1-u*2.6),sx=.7+.6*u,sy=.7+.6*u))]+[
-  (f'Hand {s_}',(10*s_,38),[line(x*s_,-30,(x-1)*s_,l_,c,10,stick=True) for x,l_ in((-4,-56),(6,-58),(16,-52))]+[line(23*s_,-14,31*s_,-30,c,10,stick=True),G(rc(34,38,14),c,x=6*s_,y=-18,stick=True)],lambda u,s_=s_:dict(r=.42*s_*arc(u)**.8,x=(9+7*arc(u))*s_)) for s_,c in((1,YEL),(-1,'FFFFB03A'))]),
-('Crown','👑',120,[('Glint',(24,-26),[G(poly([(0,-13),(3,-3),(13,0),(3,3),(0,13),(-3,3),(-13,0),(-3,-3)]),WHT)],lambda u:(lambda k:dict(sx=k,sy=k,r=1.6*u))(max(0,S_(4*PI*u)))),
-  ('Crown',(0,30),[G(el(11,11),c,x=x,y=-7) for x,c in((-22,PINK),(0,SKY),(22,LIME))]+[G(el(12,12),PINK,x=x,y=y,stick=True) for x,y in((-42,-48),(0,-64),(42,-48))]+[G(bez('M -36 4 L -42 -44 L -20 -24 L 0 -58 L 20 -24 L 42 -44 L 36 4 Z'),'FFFFB627',stick=True)],lambda u:dict(r=.13*S_(2*PI*u),y=30-9*arc(two(u)),sy=1-.1*land(two(u)),sx=1+.06*land(two(u))))]),
+('On fire','🔥',60,[
+  ('Face',(0,12),[pen('M -34 -18 L -14 -10',6),pen('M 34 -18 L 14 -10',6)]+eyes_(22,4)+blush(41,18,'FFFF5C40',.75)+grin(16,17,18),lambda u:dict(y=12-3*beat(u))),
+  ('Body',(0,58),[G(g.geo,g.f,x=g.x,y=g.y-46) for g in ()]+[pen('M -46 -44 C -48 -52 -44 -60 -38 -66',6,WHT)]+ink(G(bez('M 4 -100 C 40 -103 64 -76 62 -44 C 60 -12 34 2 0 2 C -36 2 -62 -12 -62 -42 C -62 -70 -32 -98 4 -100 Z'),'FFFFB627')),lambda u:hop_(u,4)|dict(y=58)),
+  ('Hair core',(4,-34),[G(bez('M -20 4 C -26 -14 -12 -22 -10 -36 C 2 -28 4 -20 6 -14 C 10 -20 12 -24 12 -30 C 24 -18 26 -4 20 6 Z'),YEL)],lambda u:dict(sx=-1 if int(u*10)%2 else 1,sy=1+.12*S_(u*31))),
+  ('Hair',(2,-30),ink(G(bez('M -42 8 C -54 -14 -38 -26 -40 -48 C -26 -42 -22 -34 -18 -26 C -14 -42 -10 -56 4 -68 C 8 -50 16 -42 20 -30 C 26 -36 28 -42 28 -50 C 44 -34 50 -12 40 8 Z'),ORG)),lambda u:dict(sx=-1 if int(u*10)%2 else 1,sy=1+.1*S_(u*27+1)))]),
+('Love it','❤️',60,[
+  ('Little heart',(46,-50),ink(G(bez('M 0 14 C -6 9 -17 3 -17 -6 C -17 -15 -6 -16 0 -8 C 6 -16 17 -15 17 -6 C 17 3 6 9 0 14 Z'),PINK),off=(2,2),w_=4.5),lambda u:join(fly((u+.1)%1,40,-36,18,-40),dict(r=.3*S_(u*12)))),
+  ('Hand L',(-31,30),paws(GREEN),lambda u:dict(x=-31+2*beat(u),y=30-4*beat(u))),('Hand R',(31,30),paws(GREEN),lambda u:dict(x=31-2*beat(u),y=30-4*beat(u))),
+  ('Heart',(0,34),[pen('M -23 -10 C -23 -17 -18 -21 -12 -21',5,'FFFFB0C0')]+ink(G(bez(HEART),RED)),lambda u:(lambda k:dict(sx=k,sy=k,y=34-4*beat(u)))(1+.13*beat(u))),
+  ('Frog',(0,0),happy(29,-40,9)+blush(48,-2,'FF2C9E4C',.6)+[pen('M -13 -13 C -6 -4 6 -4 13 -13')]+ink(*[g for g in LOOK['Frog']['body'] if g.name!='Body'])+look('Frog','Eye bump'),lambda u:dict(r=.07*S_(2*PI*u),y=-2*beat(u)))]),
+('Sobbing','😭',60,[(f'Tear {s_}{i}',(26*s_,-6),ink(G(bez(TEAR),SKY),off=(2,2),w_=4.5),lambda u,s_=s_,i=i:join(fly((u*2+i/3+(.16 if s_>0 else 0))%1,36*s_,-4,50*s_,-44,92),dict(r=-1.2*s_+2.2*s_*((u*2+i/3)%1)))) for s_ in(-1,1) for i in range(3)]+[
+  ('Face',(0,8),shut(21,-10,11)+[pen('M -34 -30 C -28 -33 -20 -33 -14 -28',5),pen('M 34 -30 C 28 -33 20 -33 14 -28',5)]+blush(42,6,'FFFF9DB0',.8)+[G(el(20,9),PINK,y=27),G(bez('M -19 24 C -20 2 20 2 19 24 C 14 34 -14 34 -19 24 Z'),I_)],lambda u:dict(x=2*S_(u*63),y=8)),
+  ('Cherry',(0,58),[]+[G(g.geo,g.f,g.st,g.sw,x=g.x,y=g.y-58) for g in LOOK['Cherry']['extra'] if g.name=='Shine']+[q for g in look('Cherry') for q in (setattr(g,'y',g.y-58),g)[1:]],lambda u:dict(sx=1+.04*beat(u,4),sy=1-.05*beat(u,4))),
+  ('Leaf',(0,-44),[]+acc_('Cherry','back')[:3]+[G(bez('M 0 6 C -2 -12 2 -24 10 -36'),None,I_,8,stick=True)],lambda u:dict(r=.35+.1*S_(u*50))),
+  ('Puddle',(0,64),ink(G(el(150,24),SKY),off=(3,2)),lambda u:dict(sx=.88+.12*beat(u),y=62))]),
+('I’m dead','💀',120,[
+  ('Halo',(26,-74),[G(el(34,11),None,'FFFFB627',5),G(el(34,11),None,I_,13,stick=True)],lambda u:dict(y=-88-22*ease(u*1.4)+3*S_(u*25),x=36+6*S_(u*12.6),o=1 if u>.12 else 0)),
+  ('Soul',(26,-40),eyes_(8,-6,7,10)+[pen('M -5 5 C -2 9 2 9 5 5',4)]+ink(G(bez('M 0 -28 C 18 -28 25 -16 25 -2 L 25 20 C 23 29 16 27 13 20 C 9 14 4 16 2 22 C -2 28 -8 24 -10 18 C -14 14 -19 20 -21 24 C -25 25 -25 18 -25 10 L -25 -2 C -25 -16 -18 -28 0 -28 Z'),'FFDCD0F7'),off=(2,2),w_=4.5),lambda u:dict(y=-48-22*ease(u*1.4)+3*S_(u*25),x=36+6*S_(u*12.6),r=.14*S_(u*12.6),sx=min(1,.3+u*5),sy=min(1,.3+u*5))),
+  ('Body',(0,58),[pen('M 2 -36 L 2 -28',4)]+ink(G(bez('M -9 -38 L 13 -38 L 13 -26 C 13 -16 -9 -16 -9 -26 Z'),RED),off=(1.5,1.5),w_=4.5)+[pen('M -17 -38 C -8 -42 10 -42 19 -38',5)]+[G(g.geo,g.f,g.st,g.sw,x=g.x,y=g.y-58) for g in crossed(22,-1,8)]+[G(g.geo,g.f,x=g.x,y=g.y-58,op=g.op) for g in blush(42,16,'FFD0225F',.6)]+ink(G(rc(24,42,11),LIME,x=-61,y=-54),G(rc(24,42,11),LIME,x=61,y=-54),off=(2,2))+[pen('M -61 -72 C -58 -134 58 -134 61 -72',10),G(bez('M -61 -72 C -58 -134 58 -134 61 -72'),None,I_,10,stick=True)]+[q for g in look('Beat') for q in (setattr(g,'y',g.y-58),g)[1:]],lambda u:dict(r=-.2,sy=.93+.015*S_(u*25),sx=1.03,x=-6,y=66))]),
+('Dance','🕺',60,[
+  ('Glasses',(0,-14),[pen('M -30 -8 L -20 -8',4,WHT),pen('M 12 -8 L 22 -8',4,WHT)]+[G(bez('M -46 -11 L 46 -11 L 44 4 C 40 16 14 17 7 1 L -7 1 C -14 17 -40 16 -44 4 Z'),I_)],lambda u:dict(r=.16*S_(2*PI*u),x=5*S_(2*PI*u),y=-14-8*beat(u))),
+  ('Mouth',(0,12),grin(0,14,15),lambda u:dict(r=.16*S_(2*PI*u),x=2*S_(2*PI*u),y=8-8*beat(u))),
+  ('Hand up',(50,-6),limb('M 0 0 C 12 -10 18 -22 24 -40','FFCDBDF2')+[pen('M 24 -40 L 28 -58',7,'FFCDBDF2'),G(bez('M 24 -40 L 28 -58'),None,I_,15,stick=True)],lambda u:dict(r=0 if u<.5 else 1.9,y=-8*beat(u))),
+  ('Hand down',(-50,-2),limb('M 0 0 C -14 6 -20 14 -24 26','FFCDBDF2'),lambda u:dict(r=0 if u<.5 else 1.7,y=2-8*beat(u))),
+  ('Ball',(0,-10),[G(g.geo,g.f,x=g.x*.9,y=g.y*.9,r=g.r) for g in marks('Disco') if g.name=='Tile' and g.y not in(-10,2)]+ink(G(el(106,106),'FFCDBDF2')),lambda u:dict(r=.16*S_(2*PI*u),y=-10-8*beat(u))),
+  ('Leg L',(-18,38),limb('M 0 0 L -4 26 L -16 28','FFA982FF'),lambda u:dict(r=.6 if u<.5 else 0,y=38-8*beat(u))),('Leg R',(18,38),limb('M 0 0 L 4 26 L 16 28','FFA982FF'),lambda u:dict(r=0 if u<.5 else -.6,y=38-8*beat(u)))]),
+('Louder','🗣️',60,[(f'Line {i}',(0,0),[pen(d,7,LIME),G(bez(d),None,I_,15,stick=True)],lambda u,i=i:dict(o=1 if (int(u*10)+i)%5<3 else 0)) for i,d in enumerate(('M -66 -44 L -82 -56','M -74 -14 L -92 -16','M -40 -72 L -48 -88'))]+[
+  ('Mic hand',(44,44),paws('FFFF9A3D',23),lambda u:dict(x=36+2*S_(u*31),y=46)),
+  ('Mic',(44,44),[pen('M -9 -36 L 5 -22',3),pen('M 1 -38 L -7 -24',3)]+ink(G(el(27,27),'FFC3B4DC',x=-3,y=-31),off=(2,2))+ink(G(rc(15,40,6),'FF4A2F74',x=4,y=-4,r=-.2),off=(2,2)),lambda u:dict(r=-.5+.07*S_(u*31),x=36,y=46)),
+  ('Mouth',(-4,22),[G(el(26,13),PINK,y=16),G(rc(11,8,2),WHT,x=-11,y=-15),G(rc(11,8,2),WHT,x=11,y=-15),G(el(48,46),I_)],lambda u:dict(sy=[1,.8,1.08,.9,1.12,.78,1,.7,1.1,.92][int(u*10)%10],sx=1+.04*S_(u*31))),
+  ('Tiger',(0,0),shut(27,-20,10)+[G(g.geo,g.f,g.st,g.sw,x=g.x,y=g.y,r=g.r) for g in marks('Tiger') if g.name=='Stripe']+look('Tiger'),lambda u:dict(r=-.12+.04*S_(u*31),y=-3*beat(u,4)))]),
+('Hundred','💯',60,[
+  ('Hand L',(-46,-34),paws('FF35D6BE',20),lambda u:dict(x=-54,y=-30-5*beat(u))),('Hand R',(46,-34),paws('FF35D6BE',20),lambda u:dict(x=54,y=-30-5*beat(u))),
+  ('Sign',(0,-52),[pen('M -33 -11 L -25 -17 L -25 13',8,RED),pen('M 2 -14 C -14 -16 -14 14 -1 12 C 12 12 13 -14 0 -15',8,RED),pen('M 31 -15 C 16 -16 16 13 29 12 C 42 11 42 -14 29 -15',8,RED),pen('M -36 23 C -10 18 14 18 38 21',5,RED)]+ink(G(bez('M -56 -29 L 54 -34 L 58 30 L -53 34 Z'),WHT)),lambda u:dict(r=.09*S_(2*PI*u),y=-50-5*beat(u))),
+  ('Bolt',(0,30),[pen('M -27 -4 C -23 -13 -15 -13 -11 -4',5,LIME),pen('M 27 -4 C 23 -13 15 -13 11 -4',5,LIME),pen('M -9 8 C -4 14 4 14 9 8',5,LIME),G(rc(82,46,17),I_,y=0)]+ink(G(rc(108,82,26),'FF35D6BE',y=6)),lambda u:dict(y=32-3*beat(u),r=-.05*S_(2*PI*u))),
+  ('Arms',(0,30),limb('M -48 6 C -66 -6 -64 -40 -55 -60','FF35D6BE')+limb('M 48 6 C 66 -6 64 -40 55 -60','FF35D6BE'),lambda u:dict(y=32-3*beat(u)))]),
+('Party','🎉',60,bits(((PINK,74,-46),(SKY,-84,-40),(LIME,100,-26),('FFFFB627',-104,-18)),0,-62)+[
+  ('Blower',(12,24),[pen('M 18 -4 L 18 5',5,WHT),pen('M 33 -4 L 33 5',5,WHT)]+ink(G(rc(50,14,7),PINK,x=26,y=0),off=(2,2)),lambda u:dict(sx=[.35,.7,1.15,1.2,1.1,.5,.35,.8,1.2,.6][int(u*10)%10],r=-.08)),
+  ('Face',(0,0),happy(24,-4,10)+blush(43,12)+[G(el(12,12),I_,x=8,y=24)],lambda u:dict(y=-3*beat(u))),
+  ('Hat',(-14,-46),[pen('M -17 -6 L 4 -26',6,LIME),pen('M 1 -1 L 14 -14',6,LIME)]+ink(G(el(18,18),LIME,x=-3,y=-50),G(poly([(-26,2),(-3,-46),(24,2)],4),'FFA982FF')),lambda u:dict(r=-.22+.08*S_(4*PI*u),y=-46-3*beat(u))),
+  ('Horse',(0,0),[G(el(52,30),'FFE9DEFF',y=26)]+look('Uni'),lambda u:dict(r=.06*S_(2*PI*u),y=-3*beat(u))),
+  ('Mane',(40,-30),acc_('Uni','back'),lambda u:dict(r=.08*S_(4*PI*u),y=-30-3*beat(u)))]),
+('Watching','👀',120,[
+  ('Hand L',(-44,26),paws('FFA982FF',23),lambda u:dict(y=26)),('Hand R',(44,26),paws('FFA982FF',23),lambda u:dict(y=26)),
+  ('Wall',(0,56),[pen('M -66 -8 L -30 -8',4,'FFD98A00'),pen('M 8 4 L 52 4',4,'FFD98A00'),pen('M -44 15 L -12 15',4,'FFD98A00')]+ink(G(bez('M -86 -27 L 84 -31 L 88 29 L -84 31 Z'),'FFFFB627')),lambda u:dict()),
+  ('Pupils',(0,-22),[q for x,y,r_ in((-34,3,1),(0,-6,1.15),(34,3,1)) for q in(G(el(6*r_,7*r_),WHT,x=x+3,y=y-5),G(el(17*r_,21*r_),I_,x=x,y=y))],lambda u:dict(x=[-7,-7,-7,7,7,7,7,-7,0,0][int(u*10)%10],y=(-20 if u<.8 else -24)+(-14*ease(u*8) if u<.8 else -14*(1-ease((u-.8)*8))))),
+  ('Whites',(0,-22),[q for x,y,r_ in((-34,3,1),(0,-6,1.15),(34,3,1)) for q in ink(G(el(31*r_,36*r_),WHT,x=x,y=y),off=(0,0),w_=4.5)],lambda u:dict(y=-22+(-14*ease(u*8) if u<.8 else -14*(1-ease((u-.8)*8))))),
+  ('Glitch',(0,14),blush(50,0,'FF7C55E0',.7)+look('Glitch'),lambda u:dict(y=14+(-14*ease(u*8) if u<.8 else -14*(1-ease((u-.8)*8))))),
+  ('Feelers',(0,-32),limb('M 16 6 C 18 -14 26 -22 34 -32','FF7C55E0',4)+limb('M -16 6 C -18 -14 -26 -22 -34 -32','FF7C55E0',4)+ink(G(el(17,17),LIME,x=34,y=-32),G(el(17,17),LIME,x=-34,y=-32),off=(1.5,1.5),w_=4.5),lambda u:dict(r=.1*S_(4*PI*u),y=-32+(-14*ease(u*8) if u<.8 else -14*(1-ease((u-.8)*8)))))]),
+('Lift off','🚀',60,[(f'Whoosh {i}',(x,0),[pen('M 0 -14 L 0 14',6,WHT),G(bez('M 0 -14 L 0 14'),None,I_,14,stick=True)],lambda u,i=i,x=x:dict(y=-50+110*((u*2+i*.37)%1),o=1 if (u*2+i*.37)%1<.85 else 0)) for i,x in enumerate((-72,70,-60))]+[
+  ('Scarf',(14,-8),ink(G(bez('M 0 -5 C 12 -10 20 2 34 -4 L 36 9 C 22 14 12 6 0 9 Z'),'FFFFB627'),off=(2,2),w_=4.5),lambda u:dict(r=.5+.25*S_(u*31),x=16,y=2)),
+  ('Rocket',(0,34),[pen('M -30 -18 C -10 -10 10 -10 30 -18',10,'FFFFB627'),pen('M -31 -18 C -10 -9 10 -9 31 -18',19)]+ink(G(el(25,25),SKY,y=10),off=(2,2))+ink(G(bez('M -34 -20 C -40 6 -30 26 -18 32 L 18 32 C 30 26 40 6 34 -20 C 12 -10 -12 -10 -34 -20 Z'),WHT)),lambda u:dict(x=2*S_(u*63),r=.04*S_(2*PI*u))),
+  ('Axo',(0,-24),eyes_(27,0,15,20)+blush(42,16)+grin(12,14,15)+look('Axo')+[q for g in LOOK['Axo']['back'][1] if g.st for q in(G(g.geo,None,'FFD0225F',8),G(g.geo,None,I_,17,stick=True))],lambda u:dict(sx=.66,sy=.66+.03*S_(u*31),x=2*S_(u*63),r=.04*S_(2*PI*u))),
+  ('Fins',(0,40),ink(G(bez('M -32 -4 C -50 4 -54 20 -48 36 L -22 22 Z'),PINK),G(bez('M 32 -4 C 50 4 54 20 48 36 L 22 22 Z'),PINK)),lambda u:dict(x=2*S_(u*63),r=.04*S_(2*PI*u))),
+  ('Blast',(0,62),[G(bez('M -8 -2 C -8 8 -3 12 0 18 C 3 12 8 8 8 -2 Z'),YEL)]+ink(G(bez('M -17 -4 C -20 14 -8 18 0 36 C 8 18 20 14 17 -4 Z'),ORG),off=(1,2)),lambda u:dict(sy=[1,.6,1.1,.75,1][int(u*10)%5],sx=-1 if int(u*10)%2 else 1))]),
+('Clap','👏',60,[(f'Clap line {i}',(0,14),[pen(d,7,LIME),G(bez(d),None,I_,15,stick=True)],lambda u:dict(o=1 if int(u*10)%5<2 else 0)) for i,d in enumerate(('M -68 -6 L -82 -14','M 68 -6 L 82 -14','M -72 18 L -88 20','M 72 18 L 88 20'))]+[
+  (f'Paw {s_}',(12*s_,24),ink(G(bez(f'M {-9*s_} -18 C {10*s_} -26 {22*s_} -10 {19*s_} 8 C {16*s_} 22 {-4*s_} 24 {-9*s_} 14 Z'),'FF8FF0E1'),off=(2,2)),lambda u,s_=s_:(lambda k:dict(x=(11+26*k)*s_,r=.45*k*s_,y=24+4*k))([0,0,.7,1,.6][int(u*10)%5])) for s_ in(1,-1)]+[
+  ('Face',(0,-10),happy(20,2,10)+blush(39,14,'FF1A9C88',.8),lambda u:dict(y=-10-3*beat(u))),
+  ('Cap',(0,-22),[G(rc(20,9,4),WHT,x=-4,y=-20)]+acc_('Slay','front')[3:],lambda u:dict(y=-24-5*beat(u),r=-.05)),
+  ('Slay',(0,0),look('Slay'),lambda u:dict(y=-2*beat(u)))]),
+('Crowned','👑',120,[
+  ('Glint',(40,-70),ink(G(poly([(0,-17),(4,-4),(17,0),(4,4),(0,17),(-4,4),(-17,0),(-4,-4)]),WHT),off=(0,0),w_=4),lambda u:dict(o=1 if .42<u<.72 else 0,sx=.6+.5*beat(u,5),sy=.6+.5*beat(u,5),r=u*3,x=42,y=-76)),
+  ('Crown',(0,-46),[G(el(11,11),PINK,x=-20,y=-9),G(el(12,12),SKY,y=-8),G(el(11,11),RED,x=20,y=-9)]+ink(G(bez('M -37 2 C -40 -14 -42 -28 -46 -42 C -36 -36 -28 -30 -20 -24 C -14 -36 -6 -48 0 -56 C 6 -48 14 -36 20 -24 C 28 -30 36 -36 46 -42 C 42 -28 40 -14 37 2 C 14 8 -14 8 -37 2 Z'),'FFFFB627')),lambda u:(lambda k:dict(y=-48-54*(1-k)-6*arc(max(0,min(1,(u-.2)/.14)))*(u>.2),r=-.1+.5*(1-k)))(min(1,(u/.2)**2))),
+  ('Shades',(0,-6),[pen('M -34 -6 L -24 -6',5,WHT),pen('M 14 -6 L 24 -6',5,WHT),G(bez('M -54 -10 L 54 -10 L 52 5 C 48 21 16 23 8 3 L -8 3 C -16 23 -48 21 -52 5 Z'),I_)],lambda u:dict(y=-4+(5 if .2<=u<.3 else 0),r=-.04)),
+  ('Smirk',(0,28),[pen('M -13 0 C -4 9 9 8 16 -5',5.5)]+blush(42,-8,ORG,.45),lambda u:dict(y=28+(5 if .2<=u<.3 else 0))),
+  ('Chill',(0,58),[q for g in look('Chill') for q in (setattr(g,'y',g.y-58),g)[1:]],lambda u:dict(sy=.86 if .2<=u<.3 else 1+.015*S_(u*25),sx=1.08 if .2<=u<.3 else 1))]),
 ]
 def sticker(ix,name,frames,parts):
-    ab,sty,al=nid(),nid(),nid(); T_={}; fit={'Party':(1.08,-7,9),'Shout':(.88,-9,0),'Fire':(.94,0,5),'Rocket':(.94,0,1),'Clap':(.84,0,3)}.get(name,(1,0,0))
-    w(f'<!-- {name} --><Artboard x="{560+(ix%8)*150}" y="{1800+ix//8*150}" clip="false" styleId="{sty}" width="120" height="120" name="{name}" id="{ab}"><LayoutComponentStyle name="Style" id="{sty}"/><Node x="{60+fit[1]}" y="{60+fit[2]}" scaleX="{fit[0]}" scaleY="{fit[0]}" name="All" id="{al}">')
+    ab,sty,al=nid(),nid(),nid(); T_={}; n_=frames//6; fit={'I’m dead':(.9,-2,2),'Dance':(.95,-3,2),'Lift off':(.94,0,-12),'Watching':(.98,0,-4),'Sobbing':(.98,0,0),'Crowned':(.94,0,8),'Hundred':(1,0,-4),'Clap':(.98,-3,2),'Party':(.96,-4,8)}.get(name,(1,0,0))
+    w(f'<!-- {name} --><Artboard x="{560+(ix%8)*230}" y="{1800+ix//8*230}" clip="false" styleId="{sty}" width="200" height="200" name="{name}" id="{ab}"><LayoutComponentStyle name="Style" id="{sty}"/><Node x="{100+fit[1]}" y="{112+fit[2]}" scaleX="{fit[0]}" scaleY="{fit[0]}" name="All" id="{al}">')
+    wob_=lambda i,q:((i*7+q*5)%11/11-.5)
     for outline in(False,True):
-        for nm,(px,py),shapes,fn in parts:
+        for q_,(nm,(px,py),shapes,fn) in enumerate(parts):
             sh=[g for g in shapes if g.stick] if outline else shapes
             if not sh: continue
             i=nid(); w(f'<Node x="{px}" y="{py}" name="{nm}{" outline" if outline else ""}" id="{i}">'+''.join(g.xml(outline) for g in sh)+'</Node>')
-            seen=[fn(f/frames) for f in range(0,frames,2)]
-            for k,p_,d,tol in(('x',X,px,.2),('y',Y,py,.2),('r',ROT,0,.006),('sx',SX,1,.006),('sy',SY,1,.006),('o',OP,1,.02)):
-                if any(k in q for q in seen):
-                    pts=[(f,round(fn(min(f,frames-.01)/frames).get(k,d),4)) for f in range(0,frames+1,2)]; T_[(i,p_)]=[(f,v,LIN) for f,v in slim(pts,tol)]
+            seen=[fn(f/n_+1e-6) for f in range(n_)]
+            for k,p_,d,am in(('x',X,px,0),('y',Y,py,0),('r',ROT,0,.035),('sx',SX,1,.018),('sy',SY,1,0),('o',OP,1,0)):
+                vs=[round(q.get(k,d)+am*wob_(f,q_),3) for f,q in enumerate(seen)]
+                if any(v!=d for v in vs): T_[(i,p_)]=[(f*6,v,'hold') for f,v in enumerate(vs) if f==0 or v!=vs[f-1]]+[(frames,vs[0],LIN)]
     w('</Node>'); anim('Loop',nid(),frames,'loop',T_); w('</Artboard>')
 for i_,(n_,e,fr,ps) in enumerate(STICKERS): sticker(i_,n_,fr,ps)
 

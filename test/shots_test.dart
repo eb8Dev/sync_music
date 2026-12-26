@@ -395,7 +395,7 @@ void main() {
   testWidgets('DJ lights and stickers', (t) async {
     await open(t);
     await enter(t, snapshot(theme: 0, members: crowd, queue: songs, playing: true, elapsed: 20000, settings: {'lights': true}));
-    for (final name in ['Fire', 'Heart', 'Sob', 'Skull', 'Dance']) {
+    for (final name in ['On fire', 'Love it', 'Sobbing', 'I’m dead', 'Dance']) {
       await t.tap(find.bySemanticsLabel('React: $name').first, warnIfMissed: false);
       await t.pump(const Duration(milliseconds: 150));
     }

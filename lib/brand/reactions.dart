@@ -102,7 +102,7 @@ class _ReactionFieldState extends State<ReactionField> with SingleTickerProvider
 }
 
 class _FieldPainter extends CustomPainter {
-  static const _size = 58.0;
+  static const _size = 80.0;
 
   _FieldPainter(this.live, Listenable repaint, {required this.still}) : super(repaint: repaint);
   final List<_Emoji> live;

@@ -1117,7 +1117,7 @@ class ReactionBar extends ConsumerWidget {
             tip: name,
             depth: 0.25,
             onTap: () => ref.read(partyProvider.notifier).react(emoji),
-            child: SizedBox.square(dimension: 52, child: Center(child: Sticker(emoji, size: 42))),
+            child: SizedBox.square(dimension: 54, child: Center(child: Sticker(emoji, size: 50))),
           ),
       ],
     ),
