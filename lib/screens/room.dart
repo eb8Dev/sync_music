@@ -1028,7 +1028,17 @@ class _PanelState extends ConsumerState<_Panel> {
                     child: Row(
                       children: [
                         for (final (i, name) in const ['Up next', 'Chat', 'Lyrics'].indexed)
-                          _Tab(name: name, on: _tab == i, badge: i == 1 ? unread : 0, onTap: () => setState(() => _tab = i)),
+                          _Tab(
+                            name: name,
+                            on: _tab == i,
+                            badge: i == 1 ? unread : 0,
+                            onTap: () {
+                              setState(() => _tab = i);
+                              ref.read(analyticsProvider).log('tab_opened', {
+                                'tab': const ['queue', 'chat', 'lyrics'][i],
+                              });
+                            },
+                          ),
                       ],
                     ),
                   ),

@@ -77,7 +77,9 @@ class MeNotifier extends Notifier<Me> {
         .read(prefsProvider)
         .setString(_key, jsonEncode({'friends': next.friends, 'weeks': next.weeks, 'best': next.best, 'newYear': next.newYear}));
     for (final face in Cast.earned.keys) {
-      if (!before.has(face) && next.has(face)) _earned.add(face);
+      if (before.has(face) || !next.has(face)) continue;
+      _earned.add(face);
+      ref.read(analyticsProvider).log('face_earned', {'face': Cast.nameFor(face)});
     }
   }
 
@@ -85,7 +87,11 @@ class MeNotifier extends Notifier<Me> {
   Future<void> refresh() async {
     if (!_socket.isConnected) return;
     try {
-      final reply = await _socket.send('HELLO', {'userId': ref.read(userProvider).id, 'token': await ref.read(pushTokenProvider)()});
+      final reply = await _socket.send('HELLO', {
+        'userId': ref.read(userProvider).id,
+        'token': await ref.read(pushTokenProvider)(),
+        'app': ref.read(appProvider),
+      });
       if (ref.mounted && reply['crews'] is List) _progress(asMap(reply['progress']), crews: mapList(reply['crews'], Crew.from));
     } on CommandException {
       // The next connection tries again.

@@ -13,7 +13,13 @@ class PlaylistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lists = ref.watch(playlistsProvider);
-    void open(String id) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PlaylistScreen(id: id)));
+    void open(String id) => Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: 'playlist'),
+        builder: (_) => PlaylistScreen(id: id),
+      ),
+    );
     return PageFrame(
       title: 'Playlists',
       footer: Pill(

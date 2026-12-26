@@ -8,6 +8,7 @@ import 'package:sync_music/brand/loop.dart';
 import 'package:sync_music/core/season.dart';
 import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/state/me.dart';
+import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
 
 /// First launch: pick a face, type a name, done. No slides, no sign-up.
@@ -80,6 +81,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   void _save() {
     if (!_ok) return;
     FocusScope.of(context).unfocus();
+    ref.read(analyticsProvider).log(ref.read(userProvider).isNew ? 'profile_made' : 'profile_changed', {'face': Cast.nameFor(_face)});
     ref.read(userProvider.notifier).save(name: _name.text.trim(), avatar: _face);
     widget.onDone?.call();
   }

@@ -88,6 +88,7 @@ class CrewList extends ConsumerWidget {
 
   void _open(BuildContext context, WidgetRef ref, Crew crew) => showPanel<void>(
     context,
+    id: 'crew',
     title: crew.name,
     builder: (panel) => ListView(
       shrinkWrap: true,
@@ -286,6 +287,7 @@ String howToEarn(String face) => switch (Cast.earned[face]) {
 /// A new face just unlocked.
 void showEarned(BuildContext context, WidgetRef ref, String face) => showPanel<void>(
   context,
+  id: 'new_face',
   builder: (panel) => Padding(
     padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
     child: Column(

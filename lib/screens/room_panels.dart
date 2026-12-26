@@ -28,6 +28,7 @@ class _WithRoom extends ConsumerWidget {
 
 void showQueue(BuildContext context) => showPanel<void>(
   context,
+  id: 'queue',
   title: 'Queue',
   tall: true,
   builder: (_) => _WithRoom((_, _, room) => QueueTab(room: room, wholeQueue: room.inLobby)),
@@ -39,6 +40,7 @@ void showInvite(BuildContext context, WidgetRef ref) {
   ref.read(meProvider.notifier).refresh(); // someone may have joined a crew since
   showPanel<void>(
     context,
+    id: 'invite',
     title: 'Bring people in',
     builder: (_) => _WithRoom(
       (context, ref, room) => SingleChildScrollView(
@@ -94,6 +96,7 @@ void showInvite(BuildContext context, WidgetRef ref) {
 
 void showPeople(BuildContext context) => showPanel<void>(
   context,
+  id: 'people',
   title: "Who's here",
   builder: (_) => _WithRoom(
     (context, ref, room) => ListView(
@@ -145,6 +148,7 @@ void showPeople(BuildContext context) => showPanel<void>(
 /// Mute, report or remove someone.
 void showPerson(BuildContext context, {required String uid, required String name, required String avatar}) => showPanel<void>(
   context,
+  id: 'person',
   builder: (panel) => _WithRoom((_, ref, room) {
     final here = room.members.where((m) => m.uid == uid).firstOrNull;
     final muted = ref.watch(mutedProvider).contains(uid);
@@ -209,6 +213,7 @@ void showPerson(BuildContext context, {required String uid, required String name
 /// The host picks when the music starts by itself.
 void showStartTime(BuildContext context) => showPanel<void>(
   context,
+  id: 'start_time',
   title: 'When does it start?',
   builder: (panel) => _WithRoom((_, ref, room) {
     final party = ref.read(partyProvider.notifier);
@@ -260,6 +265,7 @@ void showStartTime(BuildContext context) => showPanel<void>(
 
 void showRoomSettings(BuildContext context) => showPanel<void>(
   context,
+  id: 'rules',
   title: 'The rules',
   builder: (_) => _WithRoom((context, ref, room) {
     final party = ref.read(partyProvider.notifier);

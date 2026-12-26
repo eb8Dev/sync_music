@@ -54,7 +54,13 @@ class SettingsScreen extends ConsumerWidget {
         row(
           Icons.chat_bubble_outline_rounded,
           'Get help or send an idea',
-          () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SupportScreen())),
+          () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: 'support'),
+              builder: (_) => const SupportScreen(),
+            ),
+          ),
         ),
         if (SupportService.hasListing) row(Icons.star_outline_rounded, 'Rate us', SupportService().openStoreListing),
         const SizedBox(height: 18),

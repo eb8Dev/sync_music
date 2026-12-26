@@ -413,8 +413,13 @@ class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
 
 /// Paint floods the screen from where you tapped.
 class FloodRoute<X> extends PageRouteBuilder<X> {
-  FloodRoute({required WidgetBuilder builder, this.origin})
-    : super(transitionDuration: Motion.slow, reverseTransitionDuration: Motion.medium, pageBuilder: (context, _, _) => builder(context));
+  FloodRoute({required WidgetBuilder builder, this.origin, String? id})
+    : super(
+        settings: RouteSettings(name: id),
+        transitionDuration: Motion.slow,
+        reverseTransitionDuration: Motion.medium,
+        pageBuilder: (context, _, _) => builder(context),
+      );
   final Offset? origin;
 
   @override
@@ -447,9 +452,11 @@ class _FloodClip extends CustomClipper<Path> {
   bool shouldReclip(_FloodClip old) => old.origin != origin;
 }
 
-Future<X?> showPanel<X>(BuildContext context, {required WidgetBuilder builder, String? title, bool tall = false}) =>
+/// [id] names it in our statistics. Leave it out and it isn't counted.
+Future<X?> showPanel<X>(BuildContext context, {required WidgetBuilder builder, String? title, bool tall = false, String? id}) =>
     showModalBottomSheet<X>(
       context: context,
+      routeSettings: id == null ? null : RouteSettings(name: id),
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: C.plum,

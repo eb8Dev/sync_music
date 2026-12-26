@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 import 'package:sync_music/brand/kit.dart';
@@ -14,6 +15,7 @@ import 'package:sync_music/screens/crews.dart';
 import 'package:sync_music/screens/home.dart';
 import 'package:sync_music/screens/party_flow.dart';
 import 'package:sync_music/screens/welcome.dart';
+import 'package:sync_music/services/analytics_service.dart';
 import 'package:sync_music/services/native.dart';
 import 'package:sync_music/services/notification_service.dart';
 import 'package:sync_music/services/remote_config_service.dart';
@@ -25,7 +27,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(lightOnDark);
   Native.listen();
-  final (prefs, _) = await (SharedPreferences.getInstance(), Cast.load()).wait;
+  final (prefs, _, app) = await (SharedPreferences.getInstance(), Cast.load(), _appName()).wait;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     if (!kIsWeb) {
@@ -40,7 +42,18 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Firebase is off: $e'); // the party still works without it
   }
-  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const SyncMusicApp()));
+  runApp(
+    ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs), appProvider.overrideWithValue(app)], child: const SyncMusicApp()),
+  );
+}
+
+Future<String> _appName() async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return '${defaultTargetPlatform.name.toLowerCase()} ${info.version}+${info.buildNumber}';
+  } catch (_) {
+    return '';
+  }
 }
 
 class SyncMusicApp extends ConsumerStatefulWidget {
@@ -53,14 +66,23 @@ class SyncMusicApp extends ConsumerStatefulWidget {
 class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
   final _navigator = GlobalKey<NavigatorState>();
   late final AppLifecycleListener _lifecycle;
+  late final _screens = ScreenWatcher(_analytics.log);
+  DateTime _shownAt = DateTime.now();
   late final StreamSubscription<String> _earned;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onHide: () => ref.read(partyProvider.notifier).setAway(true),
+      onHide: () {
+        ref.read(partyProvider.notifier).setAway(true);
+        _analytics
+          ..log('app_hidden', {'seconds': DateTime.now().difference(_shownAt).inSeconds})
+          ..flush();
+      },
       onShow: () {
+        _shownAt = DateTime.now();
+        _analytics.log('app_shown');
         ref.read(partyProvider.notifier).setAway(false);
         _clearNotification();
       },
@@ -76,7 +98,10 @@ class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
     });
     // Connecting now wakes a sleeping server while the person is still looking at the home screen.
     ref.read(socketProvider).connect();
+    _analytics.log('app_opened', {'first': ref.read(userProvider).isNew});
   }
+
+  Analytics get _analytics => ref.read(analyticsProvider);
 
   /// They're back, so the line on the lock screen has done its job.
   void _clearNotification() {
@@ -97,7 +122,7 @@ class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
       final nav = _navigator.currentState;
       if (inParty) {
         nav?.popUntil((r) => r.isFirst);
-        nav?.push(FloodRoute<void>(origin: lastTap, builder: (_) => const PartyFlow()));
+        nav?.push(FloodRoute<void>(origin: lastTap, id: 'party', builder: (_) => const PartyFlow()));
       } else {
         nav?.popUntil((r) => r.isFirst);
         ref.read(meProvider.notifier).refresh(); // a crew may be new, or on
@@ -106,6 +131,7 @@ class _SyncMusicAppState extends ConsumerState<SyncMusicApp> {
     final isNew = ref.watch(userProvider.select((u) => u.isNew));
     return MaterialApp(
       navigatorKey: _navigator,
+      navigatorObservers: [_screens],
       debugShowCheckedModeBanner: false,
       title: 'Sync Music',
       theme: brandTheme(),

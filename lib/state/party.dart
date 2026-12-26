@@ -15,7 +15,17 @@ final siteUrlProvider = Provider<String>((ref) => 'https://sync-music-web.vercel
 final serverUrlProvider = Provider<String>((ref) => RemoteConfigService().serverUrl);
 final socketProvider = Provider<SocketApi>((ref) => IoSocketApi(ref.watch(serverUrlProvider)));
 final clockProvider = Provider<ServerClock>((ref) => ServerClock());
-final analyticsProvider = Provider<Analytics>((ref) => Analytics());
+
+/// Such as "android 2.2.0+23". Set in main().
+final appProvider = Provider<String>((ref) => '');
+final analyticsProvider = Provider<Analytics>(
+  (ref) => Analytics(
+    prefs: ref.watch(prefsProvider),
+    socket: ref.watch(socketProvider),
+    userId: ref.read(userProvider).id,
+    app: ref.watch(appProvider),
+  ),
+);
 
 enum PartyPhase { none, joining, live, reconnecting, ended, kicked }
 

@@ -12,6 +12,7 @@ import 'package:sync_music/state/playlists.dart';
 
 void showAddSong(BuildContext context) => showPanel<void>(
   context,
+  id: 'add_songs',
   title: 'Add songs',
   tall: true,
   // Its own scaffold, so messages appear above the panel instead of behind it.
@@ -332,6 +333,7 @@ class AddMark extends StatelessWidget {
 
 Future<void> showSaveToPlaylist(BuildContext context, Song song) => showPanel<void>(
   context,
+  id: 'save_to_playlist',
   title: 'Save to a playlist',
   builder: (panel) => Consumer(
     builder: (_, ref, _) {

@@ -211,6 +211,7 @@ class _VideoStageState extends ConsumerState<VideoStage> {
               callback: (a) {
                 debugPrint('YouTube error ${a.first}');
                 _set(ref.read(playerProvider).copyWith(failed: true, inSync: false));
+                ref.read(analyticsProvider).log('video_error', {'code': '${a.first}'});
                 // Error 153 and friends are about this phone, not the video, so they never skip.
                 if (_unplayable.contains((a.first as num).toInt())) _ended(failed: true);
               },

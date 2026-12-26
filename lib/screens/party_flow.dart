@@ -67,6 +67,7 @@ Future<void> askToLeave(BuildContext context, WidgetRef ref) async {
   }
   final choice = await showPanel<String>(
     context,
+    id: 'leave',
     title: 'Heading out?',
     builder: (context) => Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),

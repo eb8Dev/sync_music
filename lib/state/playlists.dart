@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sync_music/core/playlist.dart';
+import 'package:sync_music/state/party.dart';
 import 'package:sync_music/state/user.dart';
 import 'package:uuid/uuid.dart';
 
@@ -29,6 +30,7 @@ class PlaylistsNotifier extends Notifier<List<Playlist>> {
   String create(String name) {
     final id = const Uuid().v4();
     _set([...state, Playlist(id: id, name: name, songs: const [])]);
+    ref.read(analyticsProvider).log('playlist_made');
     return id;
   }
 

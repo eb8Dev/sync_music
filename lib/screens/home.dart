@@ -89,7 +89,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _scan() async {
-    final link = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const ScanScreen()));
+    final link = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'scan'),
+        builder: (_) => const ScanScreen(),
+      ),
+    );
     if (link != null && mounted) await _join(parsePartyCode(link)!, from: parseInviter(link));
   }
 
@@ -109,6 +115,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _start() async {
     final setup = await showPanel<({String name, bool movie, bool open})>(
+      id: 'new_party',
       context,
       title: 'Set it up',
       builder: (_) => StartPanel(defaultName: "${ref.read(userProvider).name}'s party"),
@@ -141,6 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               label: 'Edit profile, ${user.name}',
                               onTap: () => showPanel<void>(
                                 context,
+                                id: 'profile',
                                 title: 'You',
                                 builder: (context) => ProfileForm(action: 'Save', onDone: () => Navigator.pop(context)),
                               ),
@@ -161,13 +169,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             RoundButton(
                               Icons.queue_music_rounded,
                               label: 'My playlists',
-                              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PlaylistsScreen())),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  settings: const RouteSettings(name: 'playlists'),
+                                  builder: (_) => const PlaylistsScreen(),
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 8),
                             RoundButton(
                               Icons.tune_rounded,
                               label: 'Settings',
-                              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  settings: const RouteSettings(name: 'settings'),
+                                  builder: (_) => const SettingsScreen(),
+                                ),
+                              ),
                             ),
                           ],
                         ),
