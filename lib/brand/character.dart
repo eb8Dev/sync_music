@@ -90,8 +90,12 @@ const _clips = {Mood.idle: 'Idle', Mood.dancing: 'Dancing', Mood.asleep: 'Asleep
 
 /// One of our animated stickers. Falls back to the phone's own emoji for anything we haven't drawn.
 class Sticker extends StatefulWidget {
-  const Sticker(this.emoji, {super.key, required this.size});
+  const Sticker(this.emoji, {super.key, required this.size}) : drawing = null;
+
+  /// The speaker next to the crowd, for the DJ lights.
+  const Sticker.speaker({super.key, required this.size}) : emoji = '', drawing = 'Speaker';
   final String emoji;
+  final String? drawing;
   final double size;
 
   @override
@@ -105,7 +109,7 @@ class _StickerState extends State<Sticker> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final moves = !Motion.reduced(context) && Cast.stickers.containsKey(widget.emoji);
+    final moves = !Motion.reduced(context) && (widget.drawing != null || Cast.stickers.containsKey(widget.emoji));
     _timer?.cancel();
     _timer = moves && TickerMode.valuesOf(context).enabled ? Timer.periodic(Cast.stickerStep, (_) => _frame.value++) : null;
   }
@@ -119,7 +123,7 @@ class _StickerState extends State<Sticker> {
 
   @override
   Widget build(BuildContext context) {
-    final name = Cast.stickers[widget.emoji];
+    final name = widget.drawing ?? Cast.stickers[widget.emoji];
     if (name == null) return Text(widget.emoji, textScaler: TextScaler.noScaling, style: T.emoji(widget.size * 0.75));
     return ExcludeSemantics(
       child: RepaintBoundary(

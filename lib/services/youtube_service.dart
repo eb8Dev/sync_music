@@ -28,23 +28,24 @@ class YouTubeService {
     return id == null || id.startsWith('RD') ? null : id;
   }
 
-  Future<List<Song>> search(String query) async {
+  /// [movie] parties also want trailers and clips, not just music.
+  Future<List<Song>> search(String query, {bool movie = false}) async {
     final id = VideoId.parseVideoId(query.trim());
     if (id != null) {
       final v = await _yt.videos.get(id).timeout(const Duration(seconds: 12));
       return v.isLive ? const [] : [_song(v)]; // a live stream has no shared position to sync to
     }
-    final fromServer = await _serverSearch(query);
+    final fromServer = await _serverSearch(query, movie);
     if (fromServer != null) return fromServer;
     final found = await _yt.search.search(query).timeout(const Duration(seconds: 12));
     // Under a minute it's a clip, not a song.
     return found.where((v) => !v.isLive && (v.duration?.inSeconds ?? 60) >= 60).take(12).map(_song).toList();
   }
 
-  Future<List<Song>?> _serverSearch(String query) async {
+  Future<List<Song>?> _serverSearch(String query, bool movie) async {
     if (DateTime.now().isBefore(_serverAgainAt)) return null;
     try {
-      final uri = Uri.parse('$_server/api/v1/search').replace(queryParameters: {'q': query.trim()});
+      final uri = Uri.parse('$_server/api/v1/search').replace(queryParameters: {'q': query.trim(), if (movie) 'for': 'movie'});
       final res = await _http.get(uri).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) {
         _serverAgainAt = DateTime.now().add(const Duration(minutes: 30));

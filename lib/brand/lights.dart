@@ -4,11 +4,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:sync_music/brand/brand.dart';
 import 'package:sync_music/brand/character.dart';
 
-/// The room as a dance floor: beams swing, the paint changes every bar and a soft flash marks the
-/// first beat. The web site draws the same in src/ui/Lights.jsx.
+/// The room as a dance floor, cut from paper: rays in two shades of one colour that snap round on
+/// every beat, and a new colour that bursts out from behind the crowd with every bar. The web site
+/// draws the same in src/ui/Lights.jsx.
 ///
-/// Fast flashing can cause seizures, so there is one flash every two seconds and it stays faint.
-/// Keep it well under three a second. With reduced motion nothing moves at all.
+/// Fast flashing can cause seizures, so nothing here flashes: the two shades are close, and the big
+/// change comes once every two seconds. Keep it that way. With reduced motion nothing moves at all.
 class DjLights extends StatefulWidget {
   const DjLights({super.key, required this.theme, required this.playing});
   final int theme;
@@ -62,47 +63,66 @@ class _LightsPainter extends CustomPainter {
   final int theme;
   final bool moves;
 
+  static const _rays = 13;
+
+  /// The same "random" number for the same i, a little like an unsteady hand.
+  static double _rough(int i, int drawing) {
+    final v = math.sin(i * 12.9898 + drawing * 78.233) * 43758.5453;
+    return v - v.floorToDouble() - 0.5;
+  }
+
+  void _burst(Canvas canvas, Offset center, double reach, Color paper, double turn, int drawing) {
+    canvas.drawPaint(Paint()..color = paper);
+    final shade = Paint()..color = Color.lerp(paper, C.ink, 0.13)!;
+    const step = math.pi / _rays;
+    Offset at(int edge) {
+      final a = (turn + edge) * step + _rough(edge % (_rays * 2), drawing) * 0.035;
+      return center + Offset(math.cos(a), math.sin(a)) * reach;
+    }
+
+    final path = Path();
+    for (var i = 0; i < _rays; i++) {
+      path.addPolygon([center, at(i * 2), at(i * 2 + 1)], true);
+    }
+    canvas.drawPath(path, shade);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     // The characters dance to the same clock, 120 beats a minute.
-    final beats = moves ? Cast.clock().microsecondsSinceEpoch / 5e5 : 1.0;
-    final beat = beats % 1, inBar = beats % 4;
+    final beats = moves ? Cast.clock().microsecondsSinceEpoch / 5e5 : 4.0;
+    final inBar = beats % 4;
     final bar = moves ? beats ~/ 4 % 5 : 0;
-    Color paintAt(int i) => C.paints[(theme + i) % 5];
-    canvas
-      ..clipRect(Offset.zero & size)
-      ..drawColor(moves ? Color.lerp(paintAt(bar + 4), paintAt(bar), (inBar / 0.6).clamp(0, 1))! : paintAt(0), BlendMode.src);
+    final drawing = moves ? (beats * 2).floor() % 3 : 0;
+    // Hits the beat fast, then holds still until the next one.
+    final turn = (beats.floor() + Curves.easeOutBack.transform(math.min(1, beats % 1 / 0.35))) % (_rays * 2);
+    final wide = size.width > size.height && size.width > 640;
+    final center = wide
+        ? Offset((size.width - math.min(400, size.width * 0.4)) / 2, size.height * 0.9)
+        : Offset(size.width / 2, size.height * 0.56);
+    final reach = size.longestSide * 1.3;
+    canvas.clipRect(Offset.zero & size);
 
-    final reach = size.height * 1.15, glow = moves ? 0.42 + 0.16 * math.exp(-beat * 4) : 0.42;
-    for (var i = 0; i < 5; i++) {
-      final angle = math.sin(beats * math.pi / 4 + i * 1.3) * 0.55;
-      final path = Path()
-        ..moveTo(-5, 0)
-        ..lineTo(5, 0)
-        ..lineTo(size.shortestSide * 0.17, reach)
-        ..lineTo(-size.shortestSide * 0.17, reach)
-        ..close();
-      canvas
-        ..save()
-        ..translate(size.width * (0.1 + 0.2 * i), -12)
-        ..rotate(angle)
-        ..drawPath(
-          path,
-          Paint()..color = (i.isEven ? C.text : paintAt(bar + 1 + i ~/ 2 * 2)).withValues(alpha: i.isEven ? glow * 0.6 : glow),
-        )
-        ..restore();
-    }
-    // Spots from the mirror ball, drifting around the room.
-    final spot = Paint()..color = C.text.withValues(alpha: 0.4);
-    for (var i = 0; i < 26; i++) {
-      final x = (i * 0.381966 + beats * (0.012 + 0.004 * (i % 3))) % 1.1 - 0.05;
-      final y = (i * 0.618034 + 0.03 * math.sin(beats * 0.4 + i)) % 1;
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x * size.width, y * size.height), width: 9.0 + i % 4 * 3, height: 7.0 + i % 4 * 2),
-        spot,
+    final grown = moves ? math.min(1.0, inBar / 1.1) : 1.0;
+    if (grown < 1) {
+      _burst(canvas, center, reach, C.paints[(theme + bar + 4) % 5], turn, drawing);
+      final radius = Curves.easeInCubic.transform(grown) * reach * 0.95 + 20;
+      final edge = Path()
+        ..addPolygon([
+          for (var i = 0; i < 36; i++)
+            center + Offset(math.cos(i * math.pi / 18), math.sin(i * math.pi / 18)) * radius * (1 + _rough(i, drawing) * 0.07),
+        ], true);
+      canvas.drawPath(
+        edge,
+        Paint()
+          ..color = C.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..strokeJoin = StrokeJoin.round,
       );
+      canvas.clipPath(edge);
     }
-    if (moves) canvas.drawColor(Colors.white.withValues(alpha: 0.32 * math.exp(-inBar * 3.2)), BlendMode.srcOver);
+    _burst(canvas, center, reach, C.paints[(theme + bar) % 5], turn, drawing);
   }
 
   @override

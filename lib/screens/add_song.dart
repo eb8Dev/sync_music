@@ -81,7 +81,9 @@ class _SongSearchState extends ConsumerState<SongSearch> {
     });
     List<Song>? found;
     try {
-      found = list != null ? await youtube.playlist(list) : await youtube.search(text);
+      found = list != null
+          ? await youtube.playlist(list)
+          : await youtube.search(text, movie: ref.read(partyProvider).room?.isMovie ?? false);
     } catch (e) {
       debugPrint('Search failed: $e');
     }

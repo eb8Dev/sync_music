@@ -526,6 +526,14 @@ def sticker(ix,name,frames,parts):
                 if any(v!=d for v in vs): T_[(i,p_)]=[(f*6,v,'hold') for f,v in enumerate(vs) if f==0 or v!=vs[f-1]]+[(frames,vs[0],LIN)]
     w('</Node>'); anim('Loop',nid(),frames,'loop',T_); w('</Artboard>')
 for i_,(n_,e,fr,ps) in enumerate(STICKERS): sticker(i_,n_,fr,ps)
+# Stands next to the crowd when the DJ lights are on. One beat long, so it thumps along with the dancing.
+def boom(u): return [1,.55,.25,.1,0][int(u*5)%5]
+sticker(len(STICKERS),'Speaker',30,[
+  ('Woofer',(0,30),[G(el(20,20),I_),G(el(13,5),PINK,y=5)]+ink(G(el(44,44),'FFFFB627'))+ink(G(el(66,66),PINK),off=(2,2)),lambda u:(lambda k:dict(sx=1+.16*k,sy=1+.16*k))(boom(u))),
+  ('Eyes',(0,-40),eyes_(19,0,15,19)+blush(38,14,PINK,.7),lambda u:dict(y=-40-4*boom(u))),
+  ('Box',(0,78),ink(G(bez('M -50 -156 C -20 -160 24 -159 50 -155 C 55 -110 54 -50 51 -2 C 20 2 -24 2 -51 -1 C -55 -52 -54 -108 -50 -156 Z'),'FF8B62F0')),lambda u:(lambda k:dict(sy=1+.05*k,sx=1-.03*k,r=.03*k))(boom(u))),
+  ('Tick L',(-66,20),[pen('M 0 -14 L -12 -20',7,LIME),pen('M 0 6 L -14 6',7,LIME),G(bez('M 0 -14 L -12 -20'),None,I_,15,stick=True),G(bez('M 0 6 L -14 6'),None,I_,15,stick=True)],lambda u:dict(o=1 if int(u*5)<2 else 0)),
+  ('Tick R',(66,20),[pen('M 0 -14 L 12 -20',7,LIME),pen('M 0 6 L 14 6',7,LIME),G(bez('M 0 -14 L 12 -20'),None,I_,15,stick=True),G(bez('M 0 6 L 14 6'),None,I_,15,stick=True)],lambda u:dict(o=1 if int(u*5)<2 else 0))])
 
 w('</Rive>')
 import xml.dom.minidom as m

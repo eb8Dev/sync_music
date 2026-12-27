@@ -69,7 +69,7 @@ final found = [
 class FixedYouTube extends YouTubeService {
   FixedYouTube() : super('');
   @override
-  Future<List<Song>> search(String query) async => found;
+  Future<List<Song>> search(String query, {bool movie = false}) async => found;
 }
 
 class FixedPlayer extends PlayerNotifier {

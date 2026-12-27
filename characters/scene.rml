@@ -30054,4 +30054,509 @@
       </KeyedObject>
     </LinearAnimation>
   </Artboard>
+  <!-- Speaker -->
+  <Artboard x="1480" y="2030" clip="false" styleId="0:810" width="200" height="200" name="Speaker" id="0:809">
+    <LayoutComponentStyle name="Style" id="0:810"/>
+    <Node x="100" y="112" scaleX="1" scaleY="1" name="All" id="0:811">
+      <Node x="0" y="30" name="Woofer" id="0:812">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="20" height="20" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="5" rotation="0" name="Shape">
+          <Ellipse width="13" height="5" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFF5C97" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="44" height="44" name="Path"/>
+          <Stroke thickness="5" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="3" y="3" rotation="0" name="Shape">
+          <Ellipse width="44" height="44" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFFB627" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="44" height="44" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="66" height="66" name="Path"/>
+          <Stroke thickness="5" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="2" y="2" rotation="0" name="Shape">
+          <Ellipse width="66" height="66" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFF5C97" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="66" height="66" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+      </Node>
+      <Node x="0" y="-40" name="Eyes" id="0:813">
+        <Shape x="-16.5" y="-4.5" rotation="0" name="Shape">
+          <Ellipse width="5" height="6" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFFFFFF" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="-19" y="0" rotation="0" name="Shape">
+          <Ellipse width="15" height="19" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="21.5" y="-4.5" rotation="0" name="Shape">
+          <Ellipse width="5" height="6" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFFFFFF" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="19" y="0" rotation="0" name="Shape">
+          <Ellipse width="15" height="19" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="-38" y="14" rotation="0" opacity="0.7" name="Shape">
+          <Ellipse width="18" height="11" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFF5C97" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="38" y="14" rotation="0" opacity="0.7" name="Shape">
+          <Ellipse width="18" height="11" name="Path"/>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFFF5C97" name="Color"/>
+          </Fill>
+        </Shape>
+      </Node>
+      <Node x="0" y="78" name="Box" id="0:814">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-50" y="-156" inRotation="1.6539" inDistance="48.166" outRotation="-0.1326" outDistance="30.265"/>
+            <CubicDetachedVertex x="50" y="-155" inRotation="-2.9889" inDistance="26.306" outRotation="1.4601" outDistance="45.277"/>
+            <CubicDetachedVertex x="51" y="-2" inRotation="-1.5084" inDistance="48.094" outRotation="3.0133" outDistance="31.257"/>
+            <CubicDetachedVertex x="-51" y="-1" inRotation="0.1107" inDistance="27.166" outRotation="-1.6491" outDistance="51.157"/>
+          </PointsPath>
+          <Stroke thickness="5" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="3" y="3" rotation="0" name="Shape">
+          <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-50" y="-156" inRotation="1.6539" inDistance="48.166" outRotation="-0.1326" outDistance="30.265"/>
+            <CubicDetachedVertex x="50" y="-155" inRotation="-2.9889" inDistance="26.306" outRotation="1.4601" outDistance="45.277"/>
+            <CubicDetachedVertex x="51" y="-2" inRotation="-1.5084" inDistance="48.094" outRotation="3.0133" outDistance="31.257"/>
+            <CubicDetachedVertex x="-51" y="-1" inRotation="0.1107" inDistance="27.166" outRotation="-1.6491" outDistance="51.157"/>
+          </PointsPath>
+          <Fill name="Fill">
+            <SolidColor colorValue="FF8B62F0" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-50" y="-156" inRotation="1.6539" inDistance="48.166" outRotation="-0.1326" outDistance="30.265"/>
+            <CubicDetachedVertex x="50" y="-155" inRotation="-2.9889" inDistance="26.306" outRotation="1.4601" outDistance="45.277"/>
+            <CubicDetachedVertex x="51" y="-2" inRotation="-1.5084" inDistance="48.094" outRotation="3.0133" outDistance="31.257"/>
+            <CubicDetachedVertex x="-51" y="-1" inRotation="0.1107" inDistance="27.166" outRotation="-1.6491" outDistance="51.157"/>
+          </PointsPath>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+      </Node>
+      <Node x="-66" y="20" name="Tick L" id="0:815">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="7" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFB9E53C" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="7" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFB9E53C" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="15" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="15" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+      </Node>
+      <Node x="66" y="20" name="Tick R" id="0:816">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="7" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFB9E53C" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="7" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFB9E53C" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="15" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="15" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FF150A26" name="Color"/>
+          </Stroke>
+        </Shape>
+      </Node>
+      <Node x="0" y="30" name="Woofer outline" id="0:817">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="44" height="44" name="Path"/>
+          <Stroke thickness="13" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <Ellipse width="66" height="66" name="Path"/>
+          <Stroke thickness="13" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+      </Node>
+      <Node x="0" y="78" name="Box outline" id="0:818">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-50" y="-156" inRotation="1.6539" inDistance="48.166" outRotation="-0.1326" outDistance="30.265"/>
+            <CubicDetachedVertex x="50" y="-155" inRotation="-2.9889" inDistance="26.306" outRotation="1.4601" outDistance="45.277"/>
+            <CubicDetachedVertex x="51" y="-2" inRotation="-1.5084" inDistance="48.094" outRotation="3.0133" outDistance="31.257"/>
+            <CubicDetachedVertex x="-51" y="-1" inRotation="0.1107" inDistance="27.166" outRotation="-1.6491" outDistance="51.157"/>
+          </PointsPath>
+          <Stroke thickness="13" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+          <Fill name="Fill">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Fill>
+        </Shape>
+      </Node>
+      <Node x="-66" y="20" name="Tick L outline" id="0:819">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="28" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="-14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="28" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+        </Shape>
+      </Node>
+      <Node x="66" y="20" name="Tick R outline" id="0:820">
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="-14" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="12" y="-20" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="28" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+        </Shape>
+        <Shape x="0" y="0" rotation="0" name="Shape">
+          <PointsPath isClosed="false" name="Path">
+            <CubicDetachedVertex x="0" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+            <CubicDetachedVertex x="14" y="6" inRotation="0.0000" inDistance="0.000" outRotation="0.0000" outDistance="0.000"/>
+          </PointsPath>
+          <Stroke thickness="28" cap="round" join="round" name="Line">
+            <SolidColor colorValue="FFF7F2FF" name="Color"/>
+          </Stroke>
+        </Shape>
+      </Node>
+    </Node>
+    <LinearAnimation fps="60" duration="30" loopValue="loop" name="Loop" id="0:821">
+      <KeyedObject objectId="0:812">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="-0.018" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.005" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.008" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.002" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.018" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="1.151" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.09" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.036" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.023" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1.001" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.151" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble value="1.16" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.088" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.04" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.016" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.16" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:813">
+        <KeyedProperty propertyKey="14">
+          <KeyFrameDouble value="-44" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-42.2" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-41" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="-40.4" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-40" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-44" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="-0.002" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.014" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.008" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.005" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.018" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.002" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="0.999" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.993" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.004" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.998" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.991" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.999" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:814">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="0.044" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.018" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.004" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.002" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.044" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="0.977" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.984" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.987" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.003" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.999" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.977" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble value="1.05" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.028" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.012" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.005" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.05" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:815">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="-0.005" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.018" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.005" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.008" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.005" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="0.998" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.991" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.002" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.996" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1.007" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.998" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:816">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="0.011" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.002" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.014" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.008" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.005" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.011" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="1.006" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.999" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.993" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.004" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.998" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.006" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:817">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="-0.018" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.005" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.008" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.002" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.018" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="1.151" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.09" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.036" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.023" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1.001" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.151" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble value="1.16" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.088" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.04" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.016" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.16" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:818">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="0.044" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.018" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.004" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.002" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.044" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="0.977" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.984" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.987" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.003" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.999" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.977" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="17">
+          <KeyFrameDouble value="1.05" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="1.028" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.012" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.005" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.05" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:819">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="-0.005" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.018" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.005" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.008" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.014" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.005" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="0.998" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.991" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="1.002" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.996" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="1.007" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.998" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+      <KeyedObject objectId="0:820">
+        <KeyedProperty propertyKey="15">
+          <KeyFrameDouble value="0.011" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.002" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.014" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="0.008" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="-0.005" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="0.011" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="16">
+          <KeyFrameDouble value="1.006" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0.999" frame="6" interpolationType="hold"/>
+          <KeyFrameDouble value="0.993" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1.004" frame="18" interpolationType="hold"/>
+          <KeyFrameDouble value="0.998" frame="24" interpolationType="hold"/>
+          <KeyFrameDouble value="1.006" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+        <KeyedProperty propertyKey="18">
+          <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+          <KeyFrameDouble value="0" frame="12" interpolationType="hold"/>
+          <KeyFrameDouble value="1" frame="30" interpolationType="linear"/>
+        </KeyedProperty>
+      </KeyedObject>
+    </LinearAnimation>
+  </Artboard>
 </Rive>

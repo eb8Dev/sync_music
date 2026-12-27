@@ -256,13 +256,20 @@ class _CrowdState extends ConsumerState<Crowd> {
         child: LayoutBuilder(
           builder: (_, box) {
             const width = 84.0; // the character itself is a bit over half of this
-            final people = widget.room.members.take(((box.maxWidth - 40) / 44).floor()).toList();
-            final step = math.min(62.0, (box.maxWidth - 40) / people.length);
+            // With the DJ lights on, a speaker stands on each side.
+            final lights = widget.room.settings.lights && widget.room.playback.isPlaying && !offline;
+            final space = box.maxWidth - (lights ? 176 : 40);
+            final people = widget.room.members.take((space / 44).floor()).toList();
+            final step = math.min(62.0, space / people.length);
             return ClipRect(
               clipper: const _BehindPanel(),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
+                  if (lights) ...const [
+                    Positioned(left: 10, top: -36, child: Sticker.speaker(size: 82)),
+                    Positioned(right: 10, top: -36, child: Sticker.speaker(size: 82)),
+                  ],
                   for (final (i, m) in people.indexed)
                     AnimatedPositioned(
                       key: ValueKey(m.uid),
