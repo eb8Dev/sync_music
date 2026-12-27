@@ -217,7 +217,7 @@ void showStartTime(BuildContext context) => showPanel<void>(
   title: 'When does it start?',
   builder: (panel) => _WithRoom((_, ref, room) {
     final party = ref.read(partyProvider.notifier);
-    final now = DateTime.now();
+    final now = today();
     final midnight = DateTime(now.year, now.month, now.day + 1);
     Future<void> set(DateTime? at) async {
       final ok = await act(panel, () => party.startAt(at));

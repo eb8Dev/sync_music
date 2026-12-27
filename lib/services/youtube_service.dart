@@ -37,7 +37,8 @@ class YouTubeService {
     final fromServer = await _serverSearch(query);
     if (fromServer != null) return fromServer;
     final found = await _yt.search.search(query).timeout(const Duration(seconds: 12));
-    return found.where((v) => !v.isLive).take(12).map(_song).toList();
+    // Under a minute it's a clip, not a song.
+    return found.where((v) => !v.isLive && (v.duration?.inSeconds ?? 60) >= 60).take(12).map(_song).toList();
   }
 
   Future<List<Song>?> _serverSearch(String query) async {

@@ -368,6 +368,8 @@ class Lobby extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final countdown = ref.watch(partyProvider.select((s) => s.countdownEndsAt));
     final first = room.current;
+    // With the host gone a while, anyone can get it going.
+    final canStart = room.isHost || (room.canControl && !room.hostPresent);
     final loop = Expanded(
       child: LayoutBuilder(
         builder: (context, box) {
@@ -420,11 +422,11 @@ class Lobby extends ConsumerWidget {
                 Pill(
                   first == null ? 'Add the first song' : 'Add songs',
                   icon: Icons.add_rounded,
-                  color: first == null || !room.isHost ? C.ink : C.text,
-                  textColor: first == null || !room.isHost ? C.text : C.ink,
+                  color: first == null || !canStart ? C.ink : C.text,
+                  textColor: first == null || !canStart ? C.text : C.ink,
                   onTap: () => showAddSong(context),
                 ),
-              if (first != null && room.isHost) ...[
+              if (first != null && canStart) ...[
                 const SizedBox(height: 10),
                 Pill(
                   countdown != null
@@ -451,11 +453,15 @@ class Lobby extends ConsumerWidget {
                     ),
                   ),
                 ),
-              if (!room.isHost)
+              if (!canStart)
                 Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: Text(
-                    room.startsAt == null ? 'The host starts the music' : 'The music starts by itself. Stay here.',
+                    room.startsAt != null
+                        ? 'The music starts by itself. Stay here.'
+                        : room.hostPresent
+                        ? 'The host starts the music'
+                        : 'The host stepped out. If they stay away, you can start it.',
                     textAlign: TextAlign.center,
                     style: T.body(15, weight: 650, color: C.ink),
                   ),
