@@ -123,6 +123,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   /// The player gets ready behind the lobby, so the first song starts the moment the wait is over.
   /// It stays silent there: nothing plays until it is on screen.
   Widget _lobby(Room room, Color paint) => Stack(
+    clipBehavior: Clip.none, // the DJ lights reach up behind the clock
     children: [
       if (room.current != null)
         Positioned(
@@ -140,9 +141,17 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         child: ColoredBox(
           color: paint,
           child: Stack(
+            clipBehavior: Clip.none,
             fit: StackFit.expand,
             children: [
-              if (room.settings.lights) DjLights(theme: room.themeIndex, playing: true),
+              if (room.settings.lights)
+                Positioned(
+                  top: -MediaQuery.paddingOf(context).top,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: DjLights(theme: room.themeIndex, playing: true),
+                ),
               Lobby(room: room),
             ],
           ),
